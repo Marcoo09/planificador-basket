@@ -75,6 +75,11 @@ main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 .tool:hover{background:var(--soft)}
 .tool.on{background:var(--cob);color:#fff}
 .rail .sep{flex:none;width:1px;background:var(--line);margin:4px}
+.modes{flex:none;display:flex;align-self:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-right:6px}
+.modes button{min-height:44px;min-width:66px;border:0;background:var(--panel);font-weight:700;font-size:14px;padding:0 10px}
+.modes button.on{background:var(--org);color:#fff}
+.tset{display:flex;gap:4px;align-items:center;flex-direction:inherit}
+.rail[data-mode=jugada] .tset[data-set=libre],.rail[data-mode=libre] .tset[data-set=jugada]{display:none}
 .stage{grid-area:stage;position:relative;background:var(--cob);display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}
 #court{display:block;width:100%;height:auto;max-height:calc(100vh - 120px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 #court[data-tool=move]{cursor:grab}#court[data-tool=erase]{cursor:cell}
@@ -120,6 +125,8 @@ main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
  .board{height:100%;grid-template-columns:92px minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"rail stage panel" "rail tl panel"}
  .rail{flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;border-bottom:0;border-right:1px solid var(--line);padding:10px 8px}
  .rail .sep{width:56px;height:1px;margin:4px 0}
+ .modes{flex-direction:column;width:76px;margin:0 0 6px}
+ .modes button{min-width:0;width:100%}
  #court{height:100%;max-height:none}
  .panel{overflow-y:auto;border-left:1px solid var(--line)}
 }
@@ -131,17 +138,31 @@ body.pres main{overflow:hidden}
 .board.pres #court{height:100%;max-height:none}
 </style>
 <section id="v-pizarra" class="view board" aria-label="Pizarra">
- <div class="rail" id="rail" role="toolbar" aria-label="Herramientas de dibujo">
+ <div class="rail" id="rail" role="toolbar" aria-label="Herramientas de dibujo" data-mode="jugada">
+  <div class="modes" role="group" aria-label="Modo de la pizarra"><button type="button" data-mode="jugada" class="on" aria-pressed="true">Jugada</button><button type="button" data-mode="libre" aria-pressed="false">Libre</button></div>
+  <div class="tset" data-set="jugada">
   <button class="tool on" type="button" data-tool="move" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 7.5-6.2 1.8L10 18.5z"/></svg><span>Mover</span></button>
   <button class="tool" type="button" data-tool="cut" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C7 13 11 9 18.5 6"/><path d="M13 4.3l5.5 1.7-2.4 5.2"/></svg><span>Corte</span></button>
   <button class="tool" type="button" data-tool="pass" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L17.5 6.5" stroke-dasharray="3 3.2"/><path d="M11 5.5h7.5V13"/></svg><span>Pase</span></button>
   <button class="tool" type="button" data-tool="drib" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1-3.5 3 1.5 1-3.5 3 1.5 1-3.5 3 1.5 1.5-3.2"/><path d="M13.5 6.5L18.5 5l1 5"/></svg><span>Bote</span></button>
   <button class="tool" type="button" data-tool="scr" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20L14 8"/><path d="M9.6 5l8.8 6.6" stroke-width="2.6"/></svg><span>Bloqueo</span></button>
   <button class="tool" type="button" data-tool="shot" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l8-8" stroke-width="2.6" stroke-dasharray="0.1 3.6"/><circle cx="16.5" cy="7.5" r="3.6"/></svg><span>Tiro</span></button>
-  <button class="tool" type="button" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15.5l8.8-8.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7z"/><path d="M13 20.5h7"/></svg><span>Borrar</span></button>
+  <button class="tool" type="button" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15.5l8.8-8.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7z"/><path d="M13 20.5h7"/></svg><span>Goma</span></button>
   <span class="sep" aria-hidden="true"></span>
   <button class="tool" type="button" id="addBtn" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Añadir</span></button>
   <button class="tool" type="button" id="formBtn" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="12.5" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/></svg><span>Formación</span></button>
+  </div>
+  <div class="tset" data-set="libre">
+  <button class="tool" type="button" data-tool="ink" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.4-4.6L15.8 5a2.1 2.1 0 0 1 3 3L8.4 18.4z"/><path d="M13.8 7l3 3"/></svg><span>Lápiz</span></button>
+  <button class="tool" type="button" data-tool="arrow" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 18.5c2.5-5 5.5 1.5 8.5-3.5s3.5-6.5 6.5-8"/><path d="M13.6 6.2l5.1.5-1.2 5"/></svg><span>Flecha</span></button>
+  <button class="tool" type="button" id="inkBtn" aria-label="Color del lápiz: negro"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" id="inkDot" fill="#111418" stroke="currentColor" stroke-width="1.5"/></svg><span>Color</span></button>
+  <button class="tool" type="button" data-tool="add-o" aria-pressed="false" aria-label="Poner atacante"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#d62f2f" stroke="#fff" stroke-width="1.5"/><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><span>Atacante</span></button>
+  <button class="tool" type="button" data-tool="add-d" aria-pressed="false" aria-label="Poner defensor"><svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#16181c" stroke="#fff" stroke-width="1.5"/><path d="M12 7.5v9M7.5 12h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><span>Defensor</span></button>
+  <button class="tool" type="button" data-tool="add-b" aria-pressed="false" aria-label="Poner balón"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#f08a24" stroke="#3a1c06" stroke-width="1.3"/><path d="M3.5 12h17M12 3.5v17M6.2 5.8c3 2.6 3 9.8 0 12.4M17.8 5.8c-3 2.6-3 9.8 0 12.4" fill="none" stroke="#3a1c06" stroke-width="1.1"/></svg><span>Balón</span></button>
+  <button class="tool" type="button" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 7.5-6.2 1.8L10 18.5z"/></svg><span>Mover</span></button>
+  <button class="tool" type="button" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15.5l8.8-8.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7z"/><path d="M13 20.5h7"/></svg><span>Goma</span></button>
+  <button class="tool" type="button" id="clearBtn" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Borrar</span></button>
+  </div>
  </div>
  <div class="stage" id="stage">
   <svg id="court" viewBox="-1.2 -1.5 17.4 16.4" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cancha de básquet" data-tool="move">
@@ -505,7 +526,7 @@ function actGeom(a, pos) {
   const s = a.f && pos[a.f] ? pos[a.f] : a.p[0];
   if (a.t === 'pass') return [s, a.to && pos[a.to] ? pos[a.to] : last(a.p)];
   if (a.t === 'shot') return [s, last(a.p)];
-  return dense([s].concat(a.p.slice(1)), 10);
+  return dense([s].concat(a.p.slice(1)), a.t === 'ink' ? 4 : 10);
 }
 function ballsOf(dia, F, id) { if (kindOf(dia, id) === 'b') return [id]; return dia.toks.filter(t => t.k === 'b' && F.hold && F.hold[t.id] === id).map(t => t.id); }
 function advance(dia, fi) {
@@ -583,9 +604,18 @@ function zig(poly) {
   out.push(at(poly, Math.max(0, L - .32)));
   return out;
 }
+// tinta del modo libre: se guarda la clave del color, nunca el valor
+const INK = { k: '#111418', r: '#d62f2f', w: '#ffffff' }, INK_NAME = { k: 'negro', r: 'rojo', w: 'blanco' };
+function inkSVG(a, poly) {
+  const col = INK[a.c] || INK.k, halo = a.c === 'w' ? `<path d="${dLine(poly)}" fill="none" stroke="#111418" stroke-opacity=".45" stroke-width=".19" stroke-linejoin="round" stroke-linecap="round"/>` : '';
+  if (a.ar && plen(poly) > .6) return halo + `<path d="${dLine(trimEnd(poly, .3))}" fill="none" stroke="${col}" stroke-width=".1" stroke-linejoin="round" stroke-linecap="round"/>` + arrowHead(poly, col);
+  return halo + `<path d="${dLine(poly)}" fill="none" stroke="${col}" stroke-width=".11" stroke-linejoin="round" stroke-linecap="round"/>`;
+}
 function actSVG(a, pos, pal) {
   let poly = actGeom(a, pos);
-  if (!poly || poly.length < 2 || plen(poly) < .25) return '';
+  if (!poly || poly.length < 2) return '';
+  if (a.t === 'ink') return inkSVG(a, poly);
+  if (plen(poly) < .25) return '';
   const pen = pal.pen, sw = '.075';
   if (a.t === 'pass') { poly = trimEnd(poly, a.to ? .52 : .05); if (plen(poly) < .35) return ''; return `<path d="${dLine(trimEnd(poly, .3))}" fill="none" stroke="${pen}" stroke-width="${sw}" stroke-dasharray=".3 .2"/>` + arrowHead(poly, pen); }
   if (a.t === 'shot') { poly = trimEnd(poly, .3); if (plen(poly) < .35) return ''; return `<path d="${dLine(trimEnd(poly, .3))}" fill="none" stroke="${pen}" stroke-width=".11" stroke-linecap="round" stroke-dasharray=".01 .2"/>` + arrowHead(poly, pen); }
@@ -843,7 +873,7 @@ function menu(anchor, items) {
   m.style.left = x + 'px'; m.style.top = y + 'px';
 }
 $('#menu').addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (!b) return; const it = $('#menu')._items[+b.dataset.mi]; closeMenu(); if (it && it.fn) it.fn(); });
-document.addEventListener('pointerdown', e => { const m = $('#menu'); if (!m.hidden && !m.contains(e.target) && !(e.target.closest && e.target.closest('#addBtn,#formBtn'))) closeMenu(); }, true);
+document.addEventListener('pointerdown', e => { const m = $('#menu'); if (!m.hidden && !m.contains(e.target) && !(e.target.closest && e.target.closest('#addBtn,#formBtn,#clearBtn'))) closeMenu(); }, true);
 addEventListener('resize', closeMenu);
 // botones − / + de cualquier campo numérico
 document.addEventListener('click', e => {
@@ -876,7 +906,11 @@ const svg = $('#court');
 let scratch = null;
 try { scratch = fixDia(JSON.parse(localStorage.getItem('pb.scratch.v1') || 'null')); } catch (_) { scratch = null; }
 if (!scratch) scratch = newDia('half');
-const ed = { item: null, isNew: false, dia: scratch, fi: 0, tool: 'move', sel: null, undo: [], redo: [], play: null };
+const ed = { item: null, isNew: false, dia: scratch, fi: 0, tool: 'move', sel: null, undo: [], redo: [], play: null, mode: 'jugada', ink: 'k', last: { jugada: 'move', libre: 'ink' } };
+// herramientas de cada modo; DRAWS son las que dibujan (con lápiz detectado, el dedo no las usa)
+const TOOLS = { jugada: ['move', 'cut', 'pass', 'drib', 'scr', 'shot', 'erase'], libre: ['ink', 'arrow', 'add-o', 'add-d', 'add-b', 'move', 'erase'] };
+const DRAWS = { cut: 1, pass: 1, drib: 1, scr: 1, shot: 1, ink: 1, arrow: 1, erase: 1 };
+try { if (localStorage.getItem('pb.mode') === 'libre') { ed.mode = 'libre'; ed.tool = 'ink'; } const c = localStorage.getItem('pb.ink'); if (INK[c]) ed.ink = c; } catch (_) { /* */ }
 let curCourt = null, drag = null;
 function saveScratch() { try { localStorage.setItem('pb.scratch.v1', JSON.stringify(scratch)); } catch (_) { /* opcional */ } }
 const curF = () => ed.dia.frames[ed.fi];
@@ -915,7 +949,22 @@ function syncTL() {
   const sn = $('#stepNote'); if (sn && document.activeElement !== sn) sn.value = curF().note || '';
   const no = $('#stepNo'); if (no) no.textContent = ed.fi + 1;
 }
-function syncTools() { $$('#rail [data-tool]').forEach(b => { const on = b.dataset.tool === ed.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); svg.dataset.tool = ed.tool; }
+function syncTools() {
+  $('#rail').dataset.mode = ed.mode;
+  $$('#rail [data-mode]').forEach(b => { const on = b.dataset.mode === ed.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  $$('#rail [data-tool]').forEach(b => { const on = b.dataset.tool === ed.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  $('#inkDot').setAttribute('fill', INK[ed.ink]); $('#inkBtn').setAttribute('aria-label', 'Color del lápiz: ' + INK_NAME[ed.ink]);
+  svg.dataset.tool = ed.tool;
+}
+function setMode(m) {
+  if (!TOOLS[m] || m === ed.mode) return;
+  stopPlay(); closeMenu();
+  ed.last[ed.mode] = ed.tool; ed.mode = m;
+  ed.tool = TOOLS[m].indexOf(ed.last[m]) >= 0 ? ed.last[m] : TOOLS[m][0];
+  ed.sel = null;
+  try { localStorage.setItem('pb.mode', m); } catch (_) { /* */ }
+  syncTools(); renderPanel(); renderLive();
+}
 
 function svgPt(e) { const m = svg.getScreenCTM(); if (!m) return [0, 0]; const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(m.inverse()); return [q.x, q.y]; }
 function hitTok(p, pos, o) {
@@ -932,6 +981,7 @@ function hitTok(p, pos, o) {
 function clampPt(p) { const vb = VB[ed.dia.court]; return [r2(clamp(p[0], vb[0] + .45, vb[0] + vb[2] - .45)), r2(clamp(p[1], vb[1] + .45, vb[1] + vb[3] - .45))]; }
 function draftSVG() {
   const pts = drag.pts; if (pts.length < 2) return '';
+  if (drag.tool === 'ink' || drag.tool === 'arrow') return inkSVG({ t: 'ink', c: ed.ink, ar: drag.tool === 'arrow' }, pts);
   const line = drag.tool === 'pass' || drag.tool === 'shot';
   return actSVG({ t: drag.tool, f: null, to: null, p: line ? [pts[0], last(pts)] : pts }, {}, PAL.screen);
 }
@@ -952,7 +1002,8 @@ function cancelDrag() {
   if (!drag) return;
   const d = drag; drag = null;
   try { svg.releasePointerCapture(d.pid); } catch (_) { /* */ }
-  if (d.k === 'tok' && d.moved) restore(d.snap);
+  if (d.k === 'tok' && (d.moved || d.created)) restore(d.snap);
+  else if (d.k === 'erase' && d.hit) restore(ed.undo.pop());
   renderBoard();
 }
 svg.addEventListener('pointerdown', e => {
@@ -964,20 +1015,58 @@ svg.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   e.preventDefault(); closeMenu();
   const p = svgPt(e), F = curF(), pos = posMap(ed.dia, F);
-  const tool = e.pointerType === 'touch' && pen.seen && pen.mode ? 'move' : ed.tool;
-  if (tool === 'erase') { eraseAt(p, pos); return; }
+  const tool = e.pointerType === 'touch' && pen.seen && pen.mode && DRAWS[ed.tool] ? 'move' : ed.tool;
+  const cap = () => { try { svg.setPointerCapture(e.pointerId); } catch (_) { /* */ } };
+  if (tool === 'erase') {
+    // la goma borra todo lo que toca al pasar; tocando una ficha (sin arrastrar) la saca
+    const tok = hitTok(p, pos, { r: .55 });
+    drag = { k: 'erase', pid: e.pointerId, pt: e.pointerType, start: p, far: 0, tok, hit: false };
+    if (!tok) scrub(p);
+    cap(); return;
+  }
+  if (tool === 'add-o' || tool === 'add-d' || tool === 'add-b') {
+    const k = tool.slice(4);
+    const hit = hitTok(p, pos, k === 'b' ? { kinds: ['o', 'd', 't'], r: .7 } : { r: .6 });
+    if (hit && k !== 'b') { startTokDrag(hit, p, pos, e); return; }
+    const snap = snapshot(), id = stamp(k, clampPt(p), k === 'b' ? hit : null);
+    ed.sel = id;
+    drag = { k: 'tok', id, pid: e.pointerId, pt: e.pointerType, off: [0, 0], snap, moved: false, created: true };
+    cap(); renderLive(); return;
+  }
   if (tool === 'move') {
     const id = hitTok(p, pos);
     ed.sel = id;
-    if (id) { drag = { k: 'tok', id, pid: e.pointerId, pt: e.pointerType, off: [pos[id][0] - p[0], pos[id][1] - p[1]], snap: snapshot(), moved: false }; try { svg.setPointerCapture(e.pointerId); } catch (_) { /* */ } }
-    renderLive(); return;
+    if (id) startTokDrag(id, p, pos, e); else renderLive();
+    return;
   }
-  let id = hitTok(p, pos);
+  const free = tool === 'ink' || tool === 'arrow';
+  let id = free ? null : hitTok(p, pos);
   if (id && kindOf(ed.dia, id) === 'b' && F.hold && F.hold[id]) id = F.hold[id];
   if (id && kindOf(ed.dia, id) === 'c') id = null;
   drag = { k: 'draw', tool, id, pid: e.pointerId, pt: e.pointerType, pts: [id ? pos[id].slice() : p] };
-  try { svg.setPointerCapture(e.pointerId); } catch (_) { /* */ }
+  cap();
 });
+function startTokDrag(id, p, pos, e) {
+  ed.sel = id;
+  drag = { k: 'tok', id, pid: e.pointerId, pt: e.pointerType, off: [pos[id][0] - p[0], pos[id][1] - p[1]], snap: snapshot(), moved: false };
+  try { svg.setPointerCapture(e.pointerId); } catch (_) { /* */ }
+  renderLive();
+}
+// pone una ficha nueva donde se tocó (en todos los pasos); un balón sobre un jugador queda en sus manos
+function stamp(k, p, holder) {
+  const dia = ed.dia, F = curF(), id = nextId(dia, k);
+  dia.toks.push({ id, k, n: k === 'o' || k === 'd' ? id.slice(1) : '' });
+  for (const G of dia.frames) G.pos[id] = p.slice();
+  if (k === 'b' && holder) { F.hold = F.hold || {}; F.hold[id] = holder; }
+  return id;
+}
+function scrub(p) {
+  const F = curF(), pos = posMap(ed.dia, F);
+  const keep = F.acts.filter(a => { const g = actGeom(a, pos); return !(g && g.length > 1 && polyDist(p, g) < .4); });
+  if (keep.length === F.acts.length) return;
+  if (!drag.hit) { drag.hit = true; pushUndo(); }
+  F.acts = keep; renderLive();
+}
 svg.addEventListener('pointermove', e => {
   if (e.pointerType === 'pen') pen.last = Date.now();
   if (!drag || e.pointerId !== drag.pid) return;
@@ -990,20 +1079,27 @@ svg.addEventListener('pointermove', e => {
   }
   // con lápiz llegan muchos puntos por cuadro: usarlos todos da trazos más fieles
   const co = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
+  const evs = co.length ? co : [e];
+  if (drag.k === 'erase') { for (const ev of evs) { const p = svgPt(ev); drag.far = Math.max(drag.far, dist(p, drag.start)); if (!drag.tok || drag.far > .3) scrub(p); } return; }
+  const step = drag.tool === 'ink' || drag.tool === 'arrow' ? .04 : .12;
   let add = false;
-  for (const ev of (co.length ? co : [e])) { const p = svgPt(ev); if (dist(p, last(drag.pts)) > .12) { drag.pts.push(p); add = true; } }
+  for (const ev of evs) { const p = svgPt(ev); if (dist(p, last(drag.pts)) > step) { drag.pts.push(p); add = true; } }
   if (add) $('#Ld').innerHTML = draftSVG();
 });
 function endDrag(e) {
   if (!drag || e.pointerId !== drag.pid) return;
   const d = drag; drag = null;
-  if (e.type === 'pointercancel') { if (d.k === 'tok' && d.moved) restore(d.snap); renderBoard(); return; }
-  if (d.k === 'tok') finishMove(d); else finishDraw(d);
+  if (e.type === 'pointercancel') { if (d.k === 'tok' && (d.moved || d.created)) restore(d.snap); else if (d.k === 'erase' && d.hit) restore(ed.undo.pop()); renderBoard(); return; }
+  if (d.k === 'tok') finishMove(d); else if (d.k === 'erase') finishErase(d); else finishDraw(d);
+}
+function finishErase(d) {
+  if (!d.hit && d.tok && d.far <= .3) { pushUndo(); removeTok(d.tok); if (ed.sel === d.tok) ed.sel = null; changed(); return; }
+  if (d.hit) changed(); else renderBoard();
 }
 svg.addEventListener('pointerup', endDrag);
 svg.addEventListener('pointercancel', endDrag);
 function finishMove(d) {
-  if (!d.moved) return;
+  if (!d.moved && !d.created) return;
   const F = curF();
   if (kindOf(ed.dia, d.id) === 'b') { const pos = posMap(ed.dia, F), h = hitTok(pos[d.id], pos, { r: .95, kinds: ['o', 'd', 't'] }); if (h) { F.hold = F.hold || {}; F.hold[d.id] = h; } }
   ed.undo.push(d.snap); if (ed.undo.length > 80) ed.undo.shift(); ed.redo = [];
@@ -1011,9 +1107,16 @@ function finishMove(d) {
 }
 function finishDraw(d) {
   $('#Ld').innerHTML = '';
-  const raw = d.pts, tool = d.tool;
-  if (raw.length < 2 || plen(raw) < .6) { renderBoard(); return; }
+  const raw = d.pts, tool = d.tool, free = tool === 'ink' || tool === 'arrow';
+  if (raw.length < 2 || plen(raw) < (free ? .12 : .6)) { renderBoard(); return; }
   const F = curF(), pos = posMap(ed.dia, F), end = last(raw);
+  if (free) {
+    let pts = rdp(raw, .03); if (pts.length < 2) pts = [raw[0], end];
+    pushUndo();
+    const ink = { id: uid('a'), t: 'ink', f: null, to: null, p: pts.map(q => q.map(r2)), c: ed.ink };
+    if (tool === 'arrow') ink.ar = 1;
+    F.acts.push(ink); changed(); return;
+  }
   const a = { id: uid('a'), t: tool, f: d.id || null, to: null, p: null };
   if (tool === 'pass') { const tg = hitTok(end, pos, { r: 1.3, except: a.f, kinds: ['o', 'd', 't'] }); a.to = tg; a.p = [raw[0], tg ? pos[tg] : end].map(q => q.map(r2)); }
   else if (tool === 'shot') a.p = [raw[0].map(r2), nearestRim(ed.dia.court, end)];
@@ -1032,13 +1135,6 @@ function removeTok(id) {
     F.acts = F.acts.filter(a => a.f !== id);
     F.acts.forEach(a => { if (a.to === id) a.to = null; });
   }
-}
-function eraseAt(p, pos) {
-  const F = curF(), tid = hitTok(p, pos, { r: .55 });
-  if (tid) { pushUndo(); removeTok(tid); if (ed.sel === tid) ed.sel = null; changed(); return; }
-  let bi = -1, bd = .5;
-  F.acts.forEach((a, i) => { const g = actGeom(a, pos); if (!g || g.length < 2) return; const dd = polyDist(p, g); if (dd < bd) { bd = dd; bi = i; } });
-  if (bi >= 0) { pushUndo(); F.acts.splice(bi, 1); changed(); }
 }
 function freeSpot(dia, F) {
   const base = dia.court === 'full' ? [10, 7.5] : [7.5, 11.4], pts = Object.values(posMap(dia, F));
@@ -1077,7 +1173,8 @@ function applyForm(key) {
   }
   changed();
 }
-function clearActs() { if (!curF().acts.length) return; pushUndo(); curF().acts = []; changed(); }
+function clearActs() { if (!curF().acts.length) return; pushUndo(); curF().acts = []; changed(); toast('Dibujos borrados. Podés deshacer.'); }
+function clearAll() { stopPlay(); pushUndo(); ed.dia.toks = []; ed.dia.frames = [{ pos: {}, hold: {}, acts: [], note: '' }]; ed.fi = 0; ed.sel = null; changed(); toast('Cancha vacía. Podés deshacer.'); }
 function removeKind(k) { const ids = ed.dia.toks.filter(t => t.k === k).map(t => t.id); if (!ids.length) return; pushUndo(); ids.forEach(removeTok); changed(); }
 function setCourt(c) {
   if (!VB[c] || ed.dia.court === c) return;
@@ -1141,9 +1238,10 @@ const penRow = () => pen.seen ? `<label class="chk"><input type="checkbox" id="p
 const itemBtns = () => `<div class="row"><button class="btn" type="button" data-act="png">Imagen PNG</button><button class="btn" type="button" data-act="dup">Duplicar</button><button class="btn danger" type="button" data-act="del">Eliminar</button></div><button class="btn ghost" type="button" data-act="scratch">${ICON.prev}<span>Pizarra rápida</span></button>`;
 function renderPanel() {
   const it = ed.item, p = $('#panel');
-  if (!it) p.innerHTML = `<span class="kind">Pizarra rápida</span><h2 class="ptitle">Dibujá y probá</h2><p class="mute">Elegí una herramienta y arrastrá desde un jugador. Con «+ Paso» encadenás movimientos y con «Reproducir» los ves animados.</p>${courtSeg()}${penRow()}${stepField()}<div class="row"><button class="btn pri" type="button" data-act="saveplay">Guardar como jugada</button><button class="btn" type="button" data-act="savedrill">Guardar como ejercicio</button></div><div class="row"><button class="btn" type="button" data-act="png">Imagen PNG</button><button class="btn danger" type="button" data-act="reset">Empezar de cero</button></div>`;
-  else if (it.k === 'play') p.innerHTML = `<span class="kind">Jugada</span><textarea class="pin grow" rows="1" data-f="name" aria-label="Nombre de la jugada">${esc(it.name)}</textarea><label class="f">Categoría<select data-f="cat">${optList(PCATS, it.cat)}</select></label>${courtSeg()}${penRow()}${stepField()}<label class="f">Notas y variantes<textarea data-f="notes" rows="4" placeholder="Lecturas, variantes, contra qué defensa…">${esc(it.notes)}</textarea></label>${itemBtns()}`;
-  else p.innerHTML = `<span class="kind">Ejercicio</span><textarea class="pin grow" rows="1" data-f="name" aria-label="Nombre del ejercicio">${esc(it.name)}</textarea><label class="f">Categoría<select data-f="cat">${optList(DCATS, it.cat)}</select></label><div class="g2"><label class="f">Duración (min)<span class="step"><button type="button" data-st="-1" aria-label="Menos minutos">−</button><input type="number" inputmode="numeric" min="1" max="180" data-f="dur" value="${+it.dur || 10}"><button type="button" data-st="1" aria-label="Más minutos">+</button></span></label><label class="f">Jugadores<input data-f="ply" value="${esc(it.ply)}" placeholder="Ej.: 6–12"></label></div><label class="f">Nivel<select data-f="lvl">${optList(LVLS, it.lvl)}</select></label><label class="f">Material<input data-f="mat" value="${esc(it.mat)}" placeholder="Balones, conos, chalecos…"></label><label class="f">Objetivo<textarea data-f="obj" rows="2">${esc(it.obj)}</textarea></label>${stepField()}<label class="f">Descripción<textarea data-f="desc" rows="4">${esc(it.desc)}</textarea></label><label class="f">Puntos clave (uno por línea)<textarea data-f="keys" rows="3">${esc(it.keys)}</textarea></label>${courtSeg()}${penRow()}${itemBtns()}`;
+  const libre = ed.mode === 'libre', hint = 'Modo libre: dibujá con Lápiz o Flecha, tocá la cancha con Atacante, Defensor o Balón para ubicarlos y pasá la Goma por encima de lo que quieras borrar.';
+  if (!it) p.innerHTML = `<span class="kind">Pizarra rápida</span><h2 class="ptitle">Dibujá y probá</h2><p class="mute">${libre ? hint : 'Elegí una herramienta y arrastrá desde un jugador. Con «+ Paso» encadenás movimientos y con «Reproducir» los ves animados.'}</p>${courtSeg()}${penRow()}${stepField()}<div class="row"><button class="btn pri" type="button" data-act="saveplay">Guardar como jugada</button><button class="btn" type="button" data-act="savedrill">Guardar como ejercicio</button></div><div class="row"><button class="btn" type="button" data-act="png">Imagen PNG</button><button class="btn danger" type="button" data-act="reset">Empezar de cero</button></div>`;
+  else if (it.k === 'play') p.innerHTML = `${libre ? `<p class="mute">${hint}</p>` : ''}<span class="kind">Jugada</span><textarea class="pin grow" rows="1" data-f="name" aria-label="Nombre de la jugada">${esc(it.name)}</textarea><label class="f">Categoría<select data-f="cat">${optList(PCATS, it.cat)}</select></label>${courtSeg()}${penRow()}${stepField()}<label class="f">Notas y variantes<textarea data-f="notes" rows="4" placeholder="Lecturas, variantes, contra qué defensa…">${esc(it.notes)}</textarea></label>${itemBtns()}`;
+  else p.innerHTML = `${libre ? `<p class="mute">${hint}</p>` : ''}<span class="kind">Ejercicio</span><textarea class="pin grow" rows="1" data-f="name" aria-label="Nombre del ejercicio">${esc(it.name)}</textarea><label class="f">Categoría<select data-f="cat">${optList(DCATS, it.cat)}</select></label><div class="g2"><label class="f">Duración (min)<span class="step"><button type="button" data-st="-1" aria-label="Menos minutos">−</button><input type="number" inputmode="numeric" min="1" max="180" data-f="dur" value="${+it.dur || 10}"><button type="button" data-st="1" aria-label="Más minutos">+</button></span></label><label class="f">Jugadores<input data-f="ply" value="${esc(it.ply)}" placeholder="Ej.: 6–12"></label></div><label class="f">Nivel<select data-f="lvl">${optList(LVLS, it.lvl)}</select></label><label class="f">Material<input data-f="mat" value="${esc(it.mat)}" placeholder="Balones, conos, chalecos…"></label><label class="f">Objetivo<textarea data-f="obj" rows="2">${esc(it.obj)}</textarea></label>${stepField()}<label class="f">Descripción<textarea data-f="desc" rows="4">${esc(it.desc)}</textarea></label><label class="f">Puntos clave (uno por línea)<textarea data-f="keys" rows="3">${esc(it.keys)}</textarea></label>${courtSeg()}${penRow()}${itemBtns()}`;
   syncTL(); growAll();
 }
 $('#panel').addEventListener('input', e => {
@@ -1174,7 +1272,10 @@ $('#panel').addEventListener('click', e => {
 });
 $('#rail').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.mode) { setMode(b.dataset.mode); return; }
   if (b.dataset.tool) { stopPlay(); ed.tool = b.dataset.tool; ed.sel = null; syncTools(); renderLive(); closeMenu(); }
+  else if (b.id === 'inkBtn') { const ks = Object.keys(INK); ed.ink = ks[(ks.indexOf(ed.ink) + 1) % ks.length]; try { localStorage.setItem('pb.ink', ed.ink); } catch (_) { /* */ } if (ed.tool !== 'ink' && ed.tool !== 'arrow') ed.tool = 'ink'; syncTools(); toast('Color: ' + INK_NAME[ed.ink]); }
+  else if (b.id === 'clearBtn') menu(b, [{ label: 'Borrar los dibujos de este paso', fn: clearActs }, { label: 'Dejar la cancha vacía', fn: clearAll }]);
   else if (b.id === 'addBtn') menu(b, [['o', 'Atacante'], ['d', 'Defensor'], ['b', 'Balón'], ['c', 'Cono'], ['t', 'Entrenador']].map(x => ({ label: x[1], icon: `<svg viewBox="-.85 -.85 1.7 1.7" aria-hidden="true">${TOKG}${tokSVG({ k: x[0], n: '1' }, [0, 0], PAL.export)}</g></svg>`, fn: () => addTok(x[0]) })));
   else if (b.id === 'formBtn') {
     const it = [{ sep: 'Ataque' }];
