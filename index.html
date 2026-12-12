@@ -168,7 +168,7 @@ body.pres main{overflow:hidden}
  <div class="bbar" id="bbar">
   <div class="seg" role="group" aria-label="Cancha">
    <button type="button" data-court="half" title="Media cancha"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="1.5" width="20" height="17" rx="1"/><path d="M10 1.5v6.5h6V1.5M8 18.5a5 5 0 0 1 10 0"/></svg><span>Media</span></button>
-   <button type="button" data-court="full" title="Cancha completa"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="1" y="3" width="24" height="14" rx="1"/><path d="M13 3v14M1 7.5h4v5H1M25 7.5h-4v5h4"/><circle cx="13" cy="10" r="2.4"/></svg><span>Completa</span></button>
+   <button type="button" data-court="full" title="Cancha completa"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="7.5" y="1" width="11" height="18" rx="1"/><path d="M7.5 10h11M10.5 1v3h5V1M10.5 19v-3h5v3"/><circle cx="13" cy="10" r="1.9"/></svg><span>Completa</span></button>
    <button type="button" data-court="both" title="Cancha completa y media cancha"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="1" y="1" width="10" height="18" rx="1"/><path d="M1 10h10M4 1v3h4V1M4 19v-3h4v3"/><rect x="14" y="4" width="11" height="12" rx="1"/><path d="M25 7.5h-3v5h3"/></svg><span>Ambas</span></button>
   </div>
   <div class="seg" role="group" aria-label="Estilo de la pizarra">
@@ -464,15 +464,17 @@ function rdp(pts, eps) {
 }
 
 /* ---------- cancha (medidas FIBA, en metros) ---------- */
-const VB = { half: [-1.2, -1.5, 17.4, 16.4], full: [-1.2, -1.2, 30.4, 17.4], both: [-1.2, -1.2, 33.4, 30.4] };
+const VB = { half: [-1.2, -1.5, 17.4, 16.4], full: [-1.2, -1.2, 17.4, 30.4], both: [-1.2, -1.2, 33.4, 30.4] };
 // u = a lo ancho (0..15), v = distancia a la línea de fondo (0..14)
-// both: cancha completa vertical a la izquierda (aros arriba y abajo) + media cancha a la derecha (aro a la derecha), como la pizarra PlayMaker
-const MAPS = { half: [(u, v) => [u, v]], full: [(u, v) => [v, 15 - u], (u, v) => [28 - v, u]], both: [(u, v) => [u, v], (u, v) => [15 - u, 28 - v], (u, v) => [31 - v, 6.5 + u]] };
-const RIMS = { half: [[7.5, 1.575]], full: [[1.575, 7.5], [26.425, 7.5]], both: [[7.5, 1.575], [7.5, 26.425], [29.425, 14]] };
-const RECTS = { half: [[0, 0, 15, 14, 1]], full: [[0, 0, 28, 15, 0]], both: [[0, 0, 15, 28, 1], [17, 6.5, 14, 15, 0]] }; // x, y, ancho, alto, tablones verticales
+// full: cancha completa vertical (aros arriba y abajo). both: esa misma cancha a la izquierda + media cancha a la derecha (aro a la derecha), como la pizarra PlayMaker
+const MAPS = { half: [(u, v) => [u, v]], full: [(u, v) => [u, v], (u, v) => [15 - u, 28 - v]], both: [(u, v) => [u, v], (u, v) => [15 - u, 28 - v], (u, v) => [31 - v, 6.5 + u]] };
+const RIMS = { half: [[7.5, 1.575]], full: [[7.5, 1.575], [7.5, 26.425]], both: [[7.5, 1.575], [7.5, 26.425], [29.425, 14]] };
+const RECTS = { half: [[0, 0, 15, 14, 1]], full: [[0, 0, 15, 28, 1]], both: [[0, 0, 15, 28, 1], [17, 6.5, 14, 15, 0]] }; // x, y, ancho, alto, tablones verticales
 const HALFC = { half: [0], full: [], both: [2] };                     // mitades que llevan semicírculo central
-const CENTER = { full: { c: [14, 7.5], line: 'M14 0V15' }, both: { c: [7.5, 14], line: 'M0 14H15' } };
-const BASE = { half: [7.5, 11.4], full: [10, 7.5], both: [24, 14] };
+const CENTER = { full: { c: [7.5, 14], line: 'M0 14H15' }, both: { c: [7.5, 14], line: 'M0 14H15' } };
+const BASE = { half: [7.5, 11.4], full: [7.5, 16.5], both: [24, 14] };
+// versión 1 guardaba la cancha completa horizontal: ROT la pasa a la vertical (el aro izquierdo queda arriba)
+const ROT = p => [r2(15 - p[1]), r2(p[0])];
 const arc = (cx, cy, r, a0, a1, n) => { const o = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return o; };
 const A3 = Math.atan2(1.4151, 6.6);
 const ARC3 = arc(7.5, 1.575, 6.75, Math.PI - A3, A3, 44);
@@ -538,7 +540,7 @@ const FORM = {
   z32: { name: 'Zona 3-2', side: 'd', pts: [[7.5, 8.0], [11.6, 6.0], [3.4, 6.0], [9.9, 2.8], [5.1, 2.8]] },
   z131: { name: 'Zona 1-3-1', side: 'd', pts: [[7.5, 9.0], [12.0, 5.4], [3.0, 5.4], [7.5, 4.9], [7.5, 2.1]] }
 };
-const toCourt = (court, p) => (court === 'full' ? MAPS.full[0](p[0], p[1]) : court === 'both' ? MAPS.both[2](p[0], p[1]) : p.slice()).map(r2);
+const toCourt = (court, p) => (court === 'both' ? MAPS.both[2](p[0], p[1]) : p.slice()).map(r2);
 const kindOf = (dia, id) => { const t = dia.toks.find(x => x.id === id); return t ? t.k : null; };
 function nextId(dia, k) { let n = 1; while (dia.toks.some(t => t.id === k + n)) n++; return k + n; }
 function posMap(dia, F) {
@@ -587,7 +589,7 @@ function animPos(dia, fi, t) {
   return out;
 }
 function newDia(court, preset) {
-  const dia = { court: court || 'half', toks: [], frames: [{ pos: {}, hold: {}, acts: [], note: '' }] }, F = dia.frames[0];
+  const dia = { v: 2, court: court || 'half', toks: [], frames: [{ pos: {}, hold: {}, acts: [], note: '' }] }, F = dia.frames[0];
   const pts = preset === 'drill' ? [[7.5, 9.4], [12.4, 6.4], [2.6, 6.4]] : FORM.o5.pts;
   pts.forEach((p, i) => { const id = 'o' + (i + 1); dia.toks.push({ id, k: 'o', n: String(i + 1) }); F.pos[id] = toCourt(dia.court, p); });
   dia.toks.push({ id: 'b1', k: 'b', n: '' }); F.hold.b1 = 'o1'; F.pos.b1 = [r2(F.pos.o1[0] + OFF[0]), r2(F.pos.o1[1] + OFF[1])];
@@ -604,6 +606,11 @@ function fixDia(d) {
     acts: F && Array.isArray(F.acts) ? F.acts.filter(a => a && typeof a.t === 'string' && Array.isArray(a.p) && a.p.length) : [],
     note: F && typeof F.note === 'string' ? F.note : ''
   }));
+  if (d.court === 'full' && d.v !== 2) for (const F of d.frames) {
+    for (const k in F.pos) if (Array.isArray(F.pos[k])) F.pos[k] = ROT(F.pos[k]);
+    for (const a of F.acts) a.p = a.p.map(q => Array.isArray(q) ? ROT(q) : q);
+  }
+  d.v = 2;
   return d;
 }
 function fixItem(it) {
@@ -760,12 +767,13 @@ const Store = (() => {
 
 /* ---------- plantillas ---------- */
 function mk(k, base, court, toks, steps) {
-  const dia = { court, toks: [], frames: [] }, F0 = { pos: {}, hold: {}, acts: [], note: '' }, cnt = {};
+  const cv = court === 'full' ? ROT : (p => p);
+  const dia = { v: 2, court, toks: [], frames: [] }, F0 = { pos: {}, hold: {}, acts: [], note: '' }, cnt = {};
   for (const [kk, n, x, y, h] of toks) {
     cnt[kk] = (cnt[kk] || 0) + 1;
     const id = kk === 'o' || kk === 'd' ? kk + n : kk + cnt[kk];
     dia.toks.push({ id, k: kk, n: kk === 'o' || kk === 'd' ? String(n) : '' });
-    F0.pos[id] = [x, y]; if (h) F0.hold[id] = h;
+    F0.pos[id] = cv([x, y]); if (h) F0.hold[id] = h;
   }
   for (const t of dia.toks) if (t.k === 'b' && F0.hold[t.id]) { const hp = F0.pos[F0.hold[t.id]]; F0.pos[t.id] = [r2(hp[0] + OFF[0]), r2(hp[1] + OFF[1])]; }
   dia.frames.push(F0);
@@ -776,7 +784,7 @@ function mk(k, base, court, toks, steps) {
       const a = { id: 'a' + i + '-' + j, t: s[0], f: s[1], to: null, p: null };
       if (a.t === 'pass') { a.to = s[2]; a.p = [pos[a.f].slice(), pos[a.to].slice()]; }
       else if (a.t === 'shot') a.p = [pos[a.f].slice(), nearestRim(court, pos[a.f])];
-      else a.p = [pos[a.f].slice()].concat(s[2]);
+      else a.p = [pos[a.f].slice()].concat(s[2].map(cv));
       return a;
     });
     dia.frames.push(advance(dia, i));
@@ -1210,21 +1218,20 @@ function applyForm(key) {
 function clearActs() { if (!curF().acts.length) return; pushUndo(); curF().acts = []; changed(); toast('Dibujos borrados. Podés deshacer.'); }
 function clearAll() { stopPlay(); pushUndo(); ed.dia.toks = []; ed.dia.frames = [{ pos: {}, hold: {}, acts: [], note: '' }]; ed.fi = 0; ed.sel = null; changed(); toast('Pizarra borrada', { label: 'Deshacer', fn: undo }); }
 function removeKind(k) { const ids = ed.dia.toks.filter(t => t.k === k).map(t => t.id); if (!ids.length) return; pushUndo(); ids.forEach(removeTok); changed(); }
-// cambio de cancha: media↔completa (mitad izquierda), media↔ambas (media cancha de la derecha), completa↔ambas (cancha vertical)
+// cambio de cancha: la media cancha es la mitad de arriba de la completa; en «Ambas» la completa queda a la izquierda y la media a la derecha
 const clampHalf = p => [clamp(p[0], -.7, 15.7), clamp(p[1], -1, 14.4)];
 const H2B = p => [31 - p[1], 6.5 + p[0]], B2H = p => [p[1] - 6.5, 31 - p[0]];
-const H2F = p => [p[1], 15 - p[0]], F2H = p => [15 - p[1], p[0]];
 const TF = {
-  'half>full': H2F, 'full>half': p => clampHalf(F2H(p)),
+  'half>full': p => p.slice(), 'full>half': clampHalf,
   'half>both': H2B, 'both>half': p => p[0] >= 16 ? B2H(p) : clampHalf(p),
-  'full>both': F2H, 'both>full': p => p[0] >= 16 ? H2F(B2H(p)) : H2F(p)
+  'full>both': p => p.slice(), 'both>full': p => p[0] >= 16 ? B2H(p) : p.slice()
 };
 function setCourt(c) {
   if (!VB[c] || ed.dia.court === c) return;
   stopPlay(); pushUndo();
   const tf = TF[ed.dia.court + '>' + c] || (p => p.slice());
   for (const F of ed.dia.frames) { for (const k in F.pos) F.pos[k] = tf(F.pos[k]).map(r2); for (const a of F.acts) if (a.p) a.p = a.p.map(q => tf(q).map(r2)); }
-  ed.dia.court = c; changed();
+  ed.dia.court = c; ed.dia.v = 2; changed();
 }
 function addStep() { stopPlay(); pushUndo(); ed.dia.frames.splice(ed.fi + 1, 0, advance(ed.dia, ed.fi)); ed.fi++; ed.sel = null; changed(); toast('Paso ' + (ed.fi + 1) + ' agregado: dibujá las acciones que siguen'); }
 function delStep() { if (ed.dia.frames.length < 2) return; stopPlay(); pushUndo(); ed.dia.frames.splice(ed.fi, 1); ed.fi = Math.max(0, ed.fi - 1); changed(); }

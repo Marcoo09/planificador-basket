@@ -5,7 +5,7 @@ Herramienta para entrenadores de básquetbol: pizarra táctica con pasos animado
 **App:** https://marcoo09.github.io/planificador-basquet/
 
 ## Cancha
-Arriba de la pizarra elegís **Media**, **Completa** o **Ambas** (cancha completa vertical y media cancha a la vez, como una pizarra PlayMaker), y el estilo **Pizarra** (negra con líneas blancas) o **Madera**.
+Arriba de la pizarra elegís **Media**, **Completa** (vertical, con un aro arriba y otro abajo) o **Ambas** (la cancha completa y una media cancha a la vez, como una pizarra PlayMaker), y el estilo **Pizarra** (negra con líneas blancas) o **Madera**.
 
 ## Modos de la pizarra
 - **Jugada**: cortes, pases, botes, bloqueos y tiros desde cada jugador, en pasos que se animan.
