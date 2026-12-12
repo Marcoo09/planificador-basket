@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planificador de básquet</title>
+<meta name="claude:search" content="Herramienta para entrenadores de básquetbol: pizarra táctica táctil para dibujar jugadas y ejercicios con cortes, pases, botes, bloqueos y tiros, organizados en pasos que se reproducen animados. Incluye biblioteca de jugadas y ejercicios con plantillas y un planificador de clases con línea de tiempo, hoja imprimible y modo cancha con cronómetro. Cancha de madera sobre azul cobalto, fichas rojas de ataque y negras de defensa; estilo pizarra de entrenador o playbook.">
+<meta name="theme-color" content="#1f4fa3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Básquet">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--soft:#f1f3f7;--line:#d8dce4;--ink:#111418;--mute:#596270;--cob:#1f4fa3;--cob2:#173f86;--wood:#e7c08a;--wood2:#dbb27a;--org:#f2730a;--orgink:#b4530a;--bad:#c42b2b;--p1:#f2730a;--p2:#1f4fa3;--p3:#a87c47}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111317;--panel:#171a1f;--soft:#1f232a;--line:#2d323b;--ink:#eef1f5;--mute:#a4adba;--cob:#173f86;--cob2:#10306a;--wood:#cfa66f;--wood2:#c39a63;--orgink:#ff9a4d;--bad:#ff7070;--p2:#4a7fe0}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111317;--panel:#171a1f;--soft:#1f232a;--line:#2d323b;--ink:#eef1f5;--mute:#a4adba;--cob:#173f86;--cob2:#10306a;--wood:#cfa66f;--wood2:#c39a63;--orgink:#ff9a4d;--bad:#ff7070;--p2:#4a7fe0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2,h3,h4{font-family:"Barlow Condensed",Barlow,"Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="pizarra">
+<style>
+#top{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));background:var(--cob);color:#fff;--claude-color:#fff;--claude-background:rgba(255,255,255,.16);--claude-radius:10px;--claude-height:40px;--claude-font-family:Barlow,system-ui,sans-serif}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:30px;height:30px;flex:none}
+.brand h1{font-size:24px;white-space:nowrap}
+#tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 15px;border-radius:999px;color:#fff;text-decoration:none;font-weight:600}
+#tabs a:hover{background:rgba(255,255,255,.12)}
+#tabs a.on{background:#fff;color:#16397a}
+.hr{display:flex;align-items:center;gap:8px;margin-left:auto}
+.sync{display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap;opacity:.92}
+.sync::before{content:"";width:9px;height:9px;border-radius:50%;background:#c9d6f2;flex:none}
+.sync[data-s=ok]::before{background:#fff}.sync[data-s=saving]::before{background:#ffb066}.sync[data-s=local]::before{background:#ffd76a}.sync[data-s=err]::before,.sync[data-s=wait]::before{background:#ff7a7a}
+.hbtn{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-weight:600}
+@media (max-width:1000px){.sync span{display:none}}
+@media (max-width:760px){#tabs{order:3;flex:1 1 100%}.brand h1{font-size:21px}}
+@media (max-width:480px){.brand h1{display:none}}
+main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+</style>
+<header id="top">
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#f2730a" stroke="#fff" stroke-width="2"/><path d="M2.5 16h27M16 2.5v27M6.5 6.5c4.6 4.4 4.6 14.6 0 19M25.5 6.5c-4.6 4.4-4.6 14.6 0 19" fill="none" stroke="#2a1405" stroke-width="1.6"/></svg><h1>Planificador de básquet</h1></div>
+ <nav id="tabs" aria-label="Secciones">
+  <a href="#pizarra" data-v="pizarra">Pizarra</a>
+  <a href="#jugadas" data-v="jugadas">Jugadas</a>
+  <a href="#ejercicios" data-v="ejercicios">Ejercicios</a>
+  <a href="#clases" data-v="clases">Clases</a>
+ </nav>
+ <div class="hr">
+  <span class="sync" id="sync" data-s="boot"><span id="syncT">Conectando…</span></span>
+  <button class="hbtn" id="dataBtn" type="button">Datos</button>
+  <claude-share></claude-share>
+ </div>
+</header>
+<main id="main">
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"rail" "stage" "tl" "panel"}
+.rail{grid-area:rail;display:flex;gap:4px;padding:8px 12px;overflow-x:auto;background:var(--panel);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tool{flex:none;width:68px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:12px;background:transparent;color:var(--ink);font-size:13px;font-weight:600;padding:6px 2px;line-height:1.1}
+.tool svg{width:24px;height:24px;flex:none}
+.tool:hover{background:var(--soft)}
+.tool.on{background:var(--cob);color:#fff}
+.rail .sep{flex:none;width:1px;background:var(--line);margin:4px}
+.stage{grid-area:stage;position:relative;background:var(--cob);display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}
+#court{display:block;width:100%;height:auto;max-height:calc(100vh - 120px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+#court[data-tool=move]{cursor:grab}#court[data-tool=erase]{cursor:cell}
+.snote{position:absolute;left:16px;right:16px;bottom:14px;margin:0;background:rgba(10,16,30,.74);color:#fff;font-size:18px;line-height:1.35;padding:10px 14px;border-radius:12px;display:none}
+.board.pres .snote:not(:empty){display:block}
+.tl{grid-area:tl;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line)}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px;white-space:nowrap}
+.ib svg{width:20px;height:20px;flex:none}
+.ib.pri{background:var(--org);border-color:var(--org);color:#fff}
+.ib:disabled{opacity:.38;cursor:default}
+.frames{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 120px;padding:2px}
+@media (max-width:600px){.frames{order:-1;flex-basis:100%}}
+.fr{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font:700 19px "Barlow Condensed",sans-serif}
+.fr.on{background:var(--cob);border-color:var(--cob);color:#fff}
+.tl select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 8px;font-size:16px}
+.panel{grid-area:panel;background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel p{margin:0}
+.kind{font-size:13px;font-weight:700;color:var(--orgink)}
+.ptitle{font-size:30px}
+.pin{display:block;width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;font:700 30px/1.1 "Barlow Condensed",sans-serif;padding:2px 0;margin-top:-8px;resize:none;overflow:hidden}
+.pin:focus{outline:none;border-color:var(--org)}
+.mute{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--org)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;min-height:42px;border:0;background:var(--panel);font-weight:600;font-size:15px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+.f input,.f select,.f textarea{min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel);color:var(--ink);font-size:16px;font-weight:400}
+.f textarea{resize:vertical;line-height:1.4}
+.step{display:flex;align-items:center;gap:4px}
+.step button{flex:none;width:40px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:20px;font-weight:700}
+.f .step input,.step input{width:56px;flex:none;text-align:center;padding:8px 2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600;text-decoration:none;color:var(--ink)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.pri{background:var(--org);border-color:var(--org);color:#fff}
+.btn.danger{color:var(--bad)}
+.btn.ghost{border-color:transparent;background:transparent;padding:0 8px}
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+ body[data-view=pizarra] main{overflow:hidden}
+ .board{height:100%;grid-template-columns:92px minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"rail stage panel" "rail tl panel"}
+ .rail{flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;border-bottom:0;border-right:1px solid var(--line);padding:10px 8px}
+ .rail .sep{width:56px;height:1px;margin:4px 0}
+ #court{height:100%;max-height:none}
+ .panel{overflow-y:auto;border-left:1px solid var(--line)}
+}
+.board.pres{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"stage" "tl"!important}
+.board.pres .rail,.board.pres .panel,.board.pres .ed{display:none!important}
+body.pres #top{display:none}
+body.pres main{overflow:hidden}
+.board.pres{height:100%;grid-template-rows:minmax(0,1fr) auto}
+.board.pres #court{height:100%;max-height:none}
+</style>
+<section id="v-pizarra" class="view board" aria-label="Pizarra">
+ <div class="rail" id="rail" role="toolbar" aria-label="Herramientas de dibujo">
+  <button class="tool on" type="button" data-tool="move" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 7.5-6.2 1.8L10 18.5z"/></svg><span>Mover</span></button>
+  <button class="tool" type="button" data-tool="cut" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C7 13 11 9 18.5 6"/><path d="M13 4.3l5.5 1.7-2.4 5.2"/></svg><span>Corte</span></button>
+  <button class="tool" type="button" data-tool="pass" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L17.5 6.5" stroke-dasharray="3 3.2"/><path d="M11 5.5h7.5V13"/></svg><span>Pase</span></button>
+  <button class="tool" type="button" data-tool="drib" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1-3.5 3 1.5 1-3.5 3 1.5 1-3.5 3 1.5 1.5-3.2"/><path d="M13.5 6.5L18.5 5l1 5"/></svg><span>Bote</span></button>
+  <button class="tool" type="button" data-tool="scr" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20L14 8"/><path d="M9.6 5l8.8 6.6" stroke-width="2.6"/></svg><span>Bloqueo</span></button>
+  <button class="tool" type="button" data-tool="shot" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l8-8" stroke-width="2.6" stroke-dasharray="0.1 3.6"/><circle cx="16.5" cy="7.5" r="3.6"/></svg><span>Tiro</span></button>
+  <button class="tool" type="button" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15.5l8.8-8.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7z"/><path d="M13 20.5h7"/></svg><span>Borrar</span></button>
+  <span class="sep" aria-hidden="true"></span>
+  <button class="tool" type="button" id="addBtn" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Añadir</span></button>
+  <button class="tool" type="button" id="formBtn" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="12.5" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/></svg><span>Formación</span></button>
+ </div>
+ <div class="stage" id="stage">
+  <svg id="court" viewBox="-1.2 -1.5 17.4 16.4" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cancha de básquet" data-tool="move">
+   <g id="Lc"></g><g id="Lg" opacity=".22"></g><g id="La"></g><g id="Lt" font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="700" text-anchor="middle"></g><g id="Ld" opacity=".85"></g>
+  </svg>
+  <p class="snote" id="snote"></p>
+ </div>
+ <div class="tl" id="tl">
+  <button class="ib ed" id="undo" type="button" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button class="ib ed" id="redo" type="button" aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+  <button class="ib pri" id="playBtn" type="button"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><span>Reproducir</span></button>
+  <div class="frames" id="frames" aria-label="Pasos"></div>
+  <button class="ib ed" id="addStep" type="button" aria-label="Agregar un paso" title="Agregar un paso">+ Paso</button>
+  <button class="ib ed" id="delStep" type="button" aria-label="Quitar este paso" title="Quitar este paso">− Paso</button>
+  <select id="speed" aria-label="Velocidad de la animación"><option value="0.5">Lento</option><option value="1" selected>Normal</option><option value="2">Rápido</option></select>
+  <button class="ib" id="presBtn" type="button" aria-label="Presentar a pantalla completa" title="Presentar a pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ </div>
+ <aside class="panel" id="panel" aria-label="Detalles"></aside>
+</section>
+<style>
+.lib,.ses{padding:clamp(18px,3vw,36px) max(16px,4vw) 56px}
+.ses{max-width:1080px;margin:0 auto}
+.lh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;margin-bottom:14px}
+.lh h2{font-size:clamp(36px,5vw,50px)}
+.lh .n{margin:4px 0 0;color:var(--mute)}
+.lt{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.lt input{min-height:44px;width:260px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel);font-size:16px}
+@media (max-width:600px){.lt{width:100%;margin-left:0}.lt input{flex:1 1 160px;width:auto}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.chips:empty{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.cm{display:flex;flex-direction:column;border:0;padding:0;background:none;text-align:left;width:100%}
+.th{display:block;width:100%;aspect-ratio:4/3;background:var(--cob)}
+.cb{padding:12px 14px 2px}
+.cb h4{font-size:22px;overflow-wrap:anywhere}
+.meta{display:block;margin:4px 0 0;color:var(--mute);font-size:14px}
+.ca{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 12px;margin-top:auto}
+.ca .btn{min-height:42px;padding:0 12px;font-size:15px}
+.badge{display:block;font-size:13px;font-weight:700;color:var(--orgink);margin-bottom:2px}
+.empty{grid-column:1/-1;border:2px dashed var(--line);border-radius:16px;padding:28px 20px;text-align:center;color:var(--mute);list-style:none}
+.empty b{display:block;color:var(--ink);font:700 24px "Barlow Condensed",sans-serif;margin-bottom:4px}
+.empty p{margin:0 0 14px}
+.tplh{margin:40px 0 4px;font-size:30px}
+.small{font-size:15px;color:var(--mute);margin:0 0 14px}
+</style>
+<section id="v-jugadas" class="view lib" aria-label="Jugadas" hidden>
+ <div class="lh"><div><h2>Jugadas</h2><p class="n" id="n-play">Cargando tu libreta…</p></div>
+  <div class="lt"><input type="search" id="q-play" placeholder="Buscar jugada" aria-label="Buscar jugada"><button class="btn pri" type="button" data-new="play">+ Nueva jugada</button></div></div>
+ <div class="chips" id="c-play"></div>
+ <div class="grid" id="g-play"></div>
+ <h3 class="tplh">Plantillas para empezar</h3>
+ <p class="small">Ejemplos incluidos en la app. Al usar uno se copia a tu libreta y lo podés editar.</p>
+ <div class="grid" id="t-play"></div>
+</section>
+<section id="v-ejercicios" class="view lib" aria-label="Ejercicios" hidden>
+ <div class="lh"><div><h2>Ejercicios</h2><p class="n" id="n-drill">Cargando tu libreta…</p></div>
+  <div class="lt"><input type="search" id="q-drill" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio"><button class="btn pri" type="button" data-new="drill">+ Nuevo ejercicio</button></div></div>
+ <div class="chips" id="c-drill"></div>
+ <div class="grid" id="g-drill"></div>
+ <h3 class="tplh">Plantillas para empezar</h3>
+ <p class="small">Ejemplos incluidos en la app. Al usar uno se copia a tu libreta y lo podés editar.</p>
+ <div class="grid" id="t-drill"></div>
+</section>
+<style>
+.srow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel);margin-bottom:10px;text-align:left}
+.dbox{width:72px;height:72px;border-radius:12px;background:var(--cob);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.dbox b{font:700 32px "Barlow Condensed",sans-serif}
+.dbox span{font-size:14px}
+.sinfo h4{font-size:23px;overflow-wrap:anywhere}
+.go svg{width:22px;height:22px;color:var(--mute)}
+.mbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft);margin-top:8px}
+.mbar i{display:block;height:100%}
+.ph-calor{background:var(--p1)}.ph-main{background:var(--p2)}.ph-calma{background:var(--p3)}
+.sh{font-size:21px;margin:20px 0 10px;color:var(--mute)}
+.se-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tin{display:block;width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;font:700 clamp(32px,4.6vw,46px)/1.1 "Barlow Condensed",sans-serif;padding:4px 0;margin-bottom:14px;resize:none;overflow:hidden}
+.tin:focus{outline:none;border-color:var(--org)}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.tbar{margin:20px 0 6px}
+.tb{display:flex;height:46px;border-radius:12px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.tb i{display:flex;align-items:center;padding:0 8px;color:#fff;font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:2px solid var(--panel)}
+.tsum{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-top:10px;font-size:15px;color:var(--mute)}
+.tsum b{color:var(--ink);font:700 26px "Barlow Condensed",sans-serif}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.warn{color:var(--bad);font-weight:700}
+.blks{list-style:none;padding:0;margin:16px 0}
+.blk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:start;border:1px solid var(--line);border-left:6px solid var(--p2);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--panel)}
+.blk[data-ph=calor]{border-left-color:var(--p1)}.blk[data-ph=calma]{border-left-color:var(--p3)}
+.bn{font:700 24px "Barlow Condensed",sans-serif;min-width:24px;text-align:center;padding-top:2px}
+.bhd{display:flex;gap:12px;align-items:flex-start}
+.bth{flex:none;width:104px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--cob)}
+.bth svg{display:block;width:100%;height:auto}
+.bt{font-weight:700;font-size:18px;flex:1;overflow-wrap:anywhere}
+.bt small{display:block;color:var(--mute);font-weight:500;font-size:14px}
+.bfree{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;font-weight:700;font-size:18px;padding:2px 0}
+.bctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.bctl select,.bctl input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--panel);font-size:16px}
+.bctl .note{flex:1 1 180px}
+.bord{display:flex;flex-direction:column;gap:4px}
+.bord button{width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center}
+.bord button:disabled{opacity:.35}
+.bord svg{width:20px;height:20px}
+</style>
+<section id="v-clases" class="view" aria-label="Clases" hidden>
+ <div class="ses" id="sess-list">
+  <div class="lh"><div><h2>Clases</h2><p class="n" id="n-sess">Cargando tu libreta…</p></div><div class="lt"><button class="btn pri" type="button" data-new="sess">+ Nueva clase</button></div></div>
+  <div id="l-sess"></div>
+  <h3 class="tplh">Plantilla</h3>
+  <p class="small">Una clase de 90 minutos armada con las plantillas de ejercicios. Al usarla se copia con la fecha de hoy.</p>
+  <div id="t-sess"></div>
+ </div>
+ <div class="ses" id="sess-ed" hidden></div>
+</section>
+</main>
+<style>
+.run{position:fixed;inset:0;z-index:50;background:#0c1a36;color:#fff;display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.rtop{display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:17px}
+.rpos{color:#b9c6df;margin-left:8px}
+.rmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.run.nodia .rmain{grid-template-columns:minmax(0,1fr);max-width:900px;margin:0 auto;width:100%}
+.rdia{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+.rdia svg{width:100%;height:100%;border-radius:14px}
+.rinfo{min-height:0;overflow:auto;max-height:100%}
+.rph{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:15px}
+.rinfo h2{font-size:clamp(32px,4.2vw,52px);margin:10px 0 4px}
+.rtime{font:700 clamp(76px,13vw,170px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.rtime.over{color:#ff9a7a}
+.rbar{height:12px;border-radius:6px;background:rgba(255,255,255,.16);overflow:hidden;margin:10px 0 16px}
+.rbar i{display:block;height:100%;width:0;background:var(--org)}
+#rDesc p{font-size:18px;line-height:1.45;margin:0 0 10px;color:#dfe6f3}
+.rkeys h3{font-size:22px;margin:6px 0}
+.rkeys ul{margin:0;padding-left:22px;font-size:18px;color:#dfe6f3}
+.rbot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rb{min-height:56px;padding:0 20px;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.rb svg{width:22px;height:22px}
+.rb.pri{background:var(--org)}
+.rb:disabled{opacity:.35}
+.rnext{margin:0 0 0 auto;color:#b9c6df;font-size:16px}
+@media (max-aspect-ratio:1/1){.rmain{grid-template-columns:minmax(0,1fr);align-items:start;overflow:auto}.rdia{height:auto}.rdia svg{height:auto;max-height:46vh}}
+.dlg{position:fixed;inset:0;z-index:60;background:rgba(8,12,22,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.dbx{background:var(--panel);color:var(--ink);border-radius:16px;width:100%;max-width:560px;max-height:min(88vh,780px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dbx h3{font-size:28px;padding:20px 20px 6px}
+.dbd{padding:6px 20px;overflow:auto;flex:1}
+.dbd p{margin:0 0 10px}
+.dba{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:14px 20px 18px}
+.pkq{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--panel)}
+.plist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.pit{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--panel);text-align:left}
+.pit svg{width:96px;height:72px;border-radius:8px;background:var(--cob)}
+.pit b{display:block;font-size:17px}
+.pit small{display:block;color:var(--mute);font-size:14px}
+.sumta{width:100%;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft);color:var(--ink)}
+.menu{position:fixed;z-index:55;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:6px;min-width:220px;max-height:72vh;overflow:auto}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;border-radius:10px;padding:0 12px;text-align:left;font-weight:600}
+.menu button:hover{background:var(--soft)}
+.menu .mh{margin:8px 12px 2px;font-size:13px;color:var(--mute);font-weight:700}
+.menu svg{width:28px;height:28px;flex:none}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#111418;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;max-width:min(92vw,520px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="run" id="run" role="dialog" aria-label="Modo cancha" hidden>
+ <div class="rtop"><div><b id="rSess"></b><span class="rpos" id="rPos"></span></div><button class="rb" id="rExit" type="button">Salir</button></div>
+ <div class="rmain">
+  <div class="rdia" id="rDia"><svg id="rSvg" viewBox="-1.2 -1.5 17.4 16.4" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
+  <div class="rinfo"><span class="rph" id="rPh"></span><h2 id="rTitle"></h2><div class="rtime" id="rTime">0:00</div><div class="rbar"><i id="rBar"></i></div><div id="rDesc"></div><div class="rkeys" id="rKeys"></div></div>
+ </div>
+ <div class="rbot">
+  <button class="rb" id="rPrev" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Anterior</span></button>
+  <button class="rb pri" id="rPause" type="button"><span>Pausar</span></button>
+  <button class="rb" id="rPlus" type="button">+1 min</button>
+  <button class="rb" id="rNextB" type="button"><span>Siguiente</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <p class="rnext" id="rNext"></p>
+ </div>
+</div>
+<div class="dlg" id="dlg" hidden><div class="dbx" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT"></h3><div class="dbd" id="dlgB"></div><div class="dba" id="dlgA"></div></div></div>
+<div class="menu" id="menu" role="menu" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileIn" accept="application/json,.json" hidden>
+<script>
+{
+'use strict';
+/* ============================================================
+   Planificador de básquet — MVP
+   Un solo archivo, sin dependencias. Para portarlo a tablet
+   (PWA / Capacitor) solo hay que servir este HTML: el
+   almacenamiento pasa por `Store`, que usa la base de datos de
+   Claude cuando existe y localStorage cuando no.
+   ============================================================ */
+
+/* ---------- utilidades ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const clone = o => JSON.parse(JSON.stringify(o));
+const r2 = n => Math.round(n * 100) / 100;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const last = a => a[a.length - 1];
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const pad = n => String(n).padStart(2, '0');
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const parseISO = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const fmtDate = iso => { const d = parseISO(iso); return d ? DIAS[d.getDay()] + ' ' + d.getDate() + ' ' + MES[d.getMonth()] : 'Sin fecha'; };
+const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'archivo';
+
+const ICON = {
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+
+/* ---------- catálogos ---------- */
+const PCATS = ['Ataque posicional', 'Contraataque', 'Saque de fondo', 'Saque lateral', 'Ataque a zona', 'Defensa', 'Final de partido'];
+const DCATS = ['Entrada en calor', 'Manejo de balón', 'Pase', 'Tiro', 'Finalización', 'Defensa', 'Rebote', 'Transición', 'Juego reducido', 'Físico'];
+const LVLS = ['Iniciación (mini)', 'Formativas (U13–U15)', 'Juveniles (U17–U19)', 'Mayores'];
+const PH = { calor: 'Entrada en calor', main: 'Parte principal', calma: 'Vuelta a la calma' };
+const PHC = { calor: '#f2730a', main: '#1f4fa3', calma: '#a87c47' };
+const STEP_MS = 1500;
+const OFF = [0.38, 0.34];               // posición del balón respecto de quien lo tiene
+const isMove = t => t === 'cut' || t === 'drib' || t === 'scr';
+
+/* ---------- geometría ---------- */
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const P = p => r2(p[0]) + ' ' + r2(p[1]);
+const dLine = pts => 'M' + pts.map(P).join('L');
+function bez(pts) {
+  const segs = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    segs.push([p1, [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2]);
+  }
+  return segs;
+}
+function dense(pts, k) {
+  if (pts.length < 3) return pts.slice();
+  k = k || 10;
+  const out = [pts[0]];
+  for (const [a, b, c, d] of bez(pts)) for (let i = 1; i <= k; i++) {
+    const t = i / k, u = 1 - t;
+    out.push([u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]);
+  }
+  return out;
+}
+function plen(poly) { let L = 0; for (let i = 1; i < poly.length; i++) L += dist(poly[i - 1], poly[i]); return L; }
+function at(poly, d) {
+  if (poly.length < 2 || d <= 0) return poly[0];
+  for (let i = 1; i < poly.length; i++) { const L = dist(poly[i - 1], poly[i]); if (d <= L) return lerp(poly[i - 1], poly[i], L ? d / L : 1); d -= L; }
+  return last(poly);
+}
+const along = (poly, s) => at(poly, s * plen(poly));
+function dirAt(poly, d) { const a = at(poly, Math.max(0, d - .06)), b = at(poly, d + .06), L = dist(a, b) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; }
+function trimEnd(poly, len) {
+  const out = poly.slice(); let rem = len;
+  while (out.length > 1 && rem > 0) {
+    const a = out[out.length - 2], b = last(out), d = dist(a, b);
+    if (d > rem) { out[out.length - 1] = lerp(b, a, rem / d); return out; }
+    rem -= d; out.pop();
+  }
+  return out;
+}
+function segDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+  const t = L2 ? clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2, 0, 1) : 0;
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+function polyDist(p, poly) { if (poly.length === 1) return dist(p, poly[0]); let m = Infinity; for (let i = 1; i < poly.length; i++) m = Math.min(m, segDist(p, poly[i - 1], poly[i])); return m; }
+function rdp(pts, eps) {
+  if (pts.length < 3) return pts.slice();
+  let md = 0, mi = 0;
+  for (let i = 1; i < pts.length - 1; i++) { const d = segDist(pts[i], pts[0], last(pts)); if (d > md) { md = d; mi = i; } }
+  if (md > eps) return rdp(pts.slice(0, mi + 1), eps).slice(0, -1).concat(rdp(pts.slice(mi), eps));
+  return [pts[0], last(pts)];
+}
+
+/* ---------- cancha (medidas FIBA, en metros) ---------- */
+const VB = { half: [-1.2, -1.5, 17.4, 16.4], full: [-1.2, -1.2, 30.4, 17.4] };
+// u = a lo ancho (0..15), v = distancia a la línea de fondo (0..14)
+const MAPS = { half: [(u, v) => [u, v]], full: [(u, v) => [v, 15 - u], (u, v) => [28 - v, u]] };
+const RIMS = { half: [[7.5, 1.575]], full: [[1.575, 7.5], [26.425, 7.5]] };
+const arc = (cx, cy, r, a0, a1, n) => { const o = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return o; };
+const A3 = Math.atan2(1.4151, 6.6);
+const ARC3 = arc(7.5, 1.575, 6.75, Math.PI - A3, A3, 44);
+const HL = {
+  solid: [[[0.9, 0], [0.9, 2.99]], [[14.1, 0], [14.1, 2.99]], ARC3, [[5.05, 0], [5.05, 5.8], [9.95, 5.8], [9.95, 0]], arc(7.5, 5.8, 1.8, 0, Math.PI, 24), arc(7.5, 1.575, 1.25, 0, Math.PI, 18), [[6.25, 1.2], [6.25, 1.575]], [[8.75, 1.2], [8.75, 1.575]]],
+  dash: [arc(7.5, 5.8, 1.8, Math.PI, 2 * Math.PI, 24)],
+  paint: [[5.05, 0], [5.05, 5.8], [9.95, 5.8], [9.95, 0]],
+  three: [[0.9, 0]].concat(ARC3, [[14.1, 0]]),
+  board: [[6.6, 1.2], [8.4, 1.2]],
+  neck: [[7.5, 1.2], [7.5, 1.35]],
+  center: arc(7.5, 14, 1.8, Math.PI, 2 * Math.PI, 24)
+};
+const PAL = {
+  screen: { id: 's', sur: 'var(--cob)', wood: 'var(--wood)', plank: 'var(--wood2)', three: 'var(--wood2)', paint: 'var(--cob2)', lines: '#ffffff', rim: '#f2730a', off: '#d62f2f', def: '#16181c', ball: '#f08a24', cone: '#ffcf1a', pen: '#111418', ring: '#ffffff', stroke: '#ffffff' },
+  export: { id: 'e', sur: '#1f4fa3', wood: '#e7c08a', plank: '#dbb27a', three: '#dbb27a', paint: '#173f86', lines: '#ffffff', rim: '#f2730a', off: '#d62f2f', def: '#16181c', ball: '#f08a24', cone: '#ffcf1a', pen: '#111418', ring: '#ffffff', stroke: '#ffffff' },
+  print: { id: 'p', sur: '#ffffff', wood: '#fbf7f0', plank: '#f1e8da', three: '#f3e9da', paint: '#e2e9f6', lines: '#8a98b3', rim: '#f2730a', off: '#d62f2f', def: '#16181c', ball: '#f08a24', cone: '#e8b400', pen: '#111418', ring: '#111418', stroke: '#ffffff' }
+};
+const courtCache = {};
+function courtSVG(court, pal, detail) {
+  const key = court + pal.id + (detail ? 1 : 0);
+  if (courtCache[key]) return courtCache[key];
+  const vb = VB[court], W = court === 'full' ? 28 : 15, H = court === 'full' ? 15 : 14;
+  let s = `<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="${pal.sur}"/><rect x="0" y="0" width="${W}" height="${H}" fill="${pal.wood}"/>`;
+  if (detail) {
+    let d = '';
+    if (court === 'full') for (let y = .6; y < H; y += .6) d += `M0 ${r2(y)}H${W}`;
+    else for (let x = .6; x < W; x += .6) d += `M${r2(x)} 0V${H}`;
+    s += `<path d="${d}" stroke="${pal.plank}" stroke-width=".03" opacity=".8"/>`;
+  }
+  let solid = '', dash = '';
+  for (const M of MAPS[court]) {
+    const m = pts => pts.map(q => M(q[0], q[1]));
+    s += `<path d="${dLine(m(HL.three))}Z" fill="${pal.three}" opacity=".6"/><path d="${dLine(m(HL.paint))}Z" fill="${pal.paint}"/>`;
+    for (const l of HL.solid) solid += dLine(m(l));
+    for (const l of HL.dash) dash += dLine(m(l));
+    if (court === 'half') solid += dLine(m(HL.center));
+    const rc = M(7.5, 1.575);
+    s += `<path d="${dLine(m(HL.board))}" stroke="${pal.lines}" stroke-width=".12"/><path d="${dLine(m(HL.neck))}" stroke="${pal.lines}" stroke-width=".06"/><circle cx="${r2(rc[0])}" cy="${r2(rc[1])}" r=".23" fill="none" stroke="${pal.rim}" stroke-width=".07"/>`;
+  }
+  if (court === 'full') { s += `<circle cx="14" cy="7.5" r="1.8" fill="${pal.paint}"/>`; solid += 'M14 0V15' + dLine(arc(14, 7.5, 1.8, 0, 2 * Math.PI, 48)); }
+  s += `<path d="${solid}" fill="none" stroke="${pal.lines}" stroke-width=".07" stroke-linejoin="round"/><path d="${dash}" fill="none" stroke="${pal.lines}" stroke-width=".06" stroke-dasharray=".22 .2"/><rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="${pal.lines}" stroke-width=".09"/>`;
+  return (courtCache[key] = s);
+}
+
+/* ---------- modelo de diagrama ----------
+   dia = { court:'half'|'full', toks:[{id,k,n}], frames:[{pos:{id:[x,y]}, hold:{ballId:holderId}, acts:[{id,t,f,to,p}], note}] }
+   k: o atacante · d defensor · b balón · c cono · t entrenador
+   t (acción): cut corte · pass pase · drib bote · scr bloqueo · shot tiro */
+const FORM = {
+  o5: { name: '5 abiertos', side: 'o', pts: [[7.5, 9.4], [12.6, 6.6], [2.4, 6.6], [14.4, 1.0], [0.6, 1.0]] },
+  o41: { name: '4 fuera, 1 dentro', side: 'o', pts: [[7.5, 9.4], [12.6, 6.0], [2.4, 6.0], [14.4, 1.0], [10.4, 2.4]] },
+  horns: { name: 'Cuernos', side: 'o', pts: [[7.5, 9.6], [14.4, 1.0], [0.6, 1.0], [9.7, 5.9], [5.3, 5.9]] },
+  box: { name: 'Caja (saque de fondo)', side: 'o', pts: [[9.8, -0.7], [4.6, 2.4], [10.4, 2.5], [4.8, 6.0], [10.2, 6.0]] },
+  man: { name: 'Individual', side: 'd', man: true },
+  z23: { name: 'Zona 2-3', side: 'd', pts: [[5.7, 6.9], [9.3, 6.9], [2.9, 3.2], [12.1, 3.2], [7.5, 2.6]] },
+  z32: { name: 'Zona 3-2', side: 'd', pts: [[7.5, 8.0], [11.6, 6.0], [3.4, 6.0], [9.9, 2.8], [5.1, 2.8]] },
+  z131: { name: 'Zona 1-3-1', side: 'd', pts: [[7.5, 9.0], [12.0, 5.4], [3.0, 5.4], [7.5, 4.9], [7.5, 2.1]] }
+};
+const toCourt = (court, p) => (court === 'full' ? MAPS.full[0](p[0], p[1]) : p.slice()).map(r2);
+const kindOf = (dia, id) => { const t = dia.toks.find(x => x.id === id); return t ? t.k : null; };
+function nextId(dia, k) { let n = 1; while (dia.toks.some(t => t.id === k + n)) n++; return k + n; }
+function posMap(dia, F) {
+  const o = {}, pos = F.pos || {}, hold = F.hold || {};
+  for (const t of dia.toks) if (t.k !== 'b' && pos[t.id]) o[t.id] = pos[t.id];
+  for (const t of dia.toks) if (t.k === 'b') { const h = hold[t.id]; if (h && o[h]) o[t.id] = [o[h][0] + OFF[0], o[h][1] + OFF[1]]; else if (pos[t.id]) o[t.id] = pos[t.id]; }
+  return o;
+}
+function nearestRim(court, p) { let b = RIMS[court][0]; for (const r of RIMS[court]) if (dist(p, r) < dist(p, b)) b = r; return b.slice(); }
+function actGeom(a, pos) {
+  if (!a.p || !a.p.length) return null;
+  const s = a.f && pos[a.f] ? pos[a.f] : a.p[0];
+  if (a.t === 'pass') return [s, a.to && pos[a.to] ? pos[a.to] : last(a.p)];
+  if (a.t === 'shot') return [s, last(a.p)];
+  return dense([s].concat(a.p.slice(1)), 10);
+}
+function ballsOf(dia, F, id) { if (kindOf(dia, id) === 'b') return [id]; return dia.toks.filter(t => t.k === 'b' && F.hold && F.hold[t.id] === id).map(t => t.id); }
+function advance(dia, fi) {
+  const F = dia.frames[fi], pos = posMap(dia, F);
+  const N = { pos: clone(F.pos || {}), hold: clone(F.hold || {}), acts: [], note: '' };
+  for (const a of F.acts) if (isMove(a.t) && a.f && pos[a.f] && kindOf(dia, a.f) !== 'b') { const g = actGeom(a, pos); if (g) N.pos[a.f] = last(g).map(r2); }
+  for (const a of F.acts) if ((a.t === 'pass' || a.t === 'shot') && a.f && pos[a.f]) for (const b of ballsOf(dia, F, a.f)) {
+    if (a.t === 'pass' && a.to && N.pos[a.to] && kindOf(dia, a.to) !== 'b') N.hold[b] = a.to;
+    else { delete N.hold[b]; const g = actGeom(a, pos); if (g) N.pos[b] = last(g).map(r2); }
+  }
+  for (const t of dia.toks) if (t.k === 'b' && N.hold[t.id]) { const h = N.pos[N.hold[t.id]]; if (h) N.pos[t.id] = [r2(h[0] + OFF[0]), r2(h[1] + OFF[1])]; }
+  return N;
+}
+function animPos(dia, fi, t) {
+  const F = dia.frames[fi], N = dia.frames[fi + 1];
+  if (!N) return posMap(dia, F);
+  const pF = posMap(dia, F), pN = posMap(dia, N), e = ease(t), out = {};
+  for (const tk of dia.toks) if (tk.k !== 'b') {
+    const s = pF[tk.id], g = pN[tk.id] || s;
+    if (!s) continue;
+    const a = F.acts.find(x => x.f === tk.id && isMove(x.t)), poly = a ? actGeom(a, pF) : null;
+    if (poly && poly.length > 1) { const p = along(poly, e), end = last(poly); out[tk.id] = [p[0] + (g[0] - end[0]) * e, p[1] + (g[1] - end[1]) * e]; }
+    else out[tk.id] = lerp(s, g, e);
+  }
+  for (const tk of dia.toks) if (tk.k === 'b') {
+    const h0 = F.hold && F.hold[tk.id], h1 = N.hold && N.hold[tk.id];
+    if (h0 && h0 === h1 && out[h0]) { out[tk.id] = [out[h0][0] + OFF[0], out[h0][1] + OFF[1]]; continue; }
+    const s = pF[tk.id], g = h1 && out[h1] ? [out[h1][0] + OFF[0], out[h1][1] + OFF[1]] : pN[tk.id];
+    if (s && g) out[tk.id] = lerp(s, g, e); else if (s) out[tk.id] = s;
+  }
+  return out;
+}
+function newDia(court, preset) {
+  const dia = { court: court || 'half', toks: [], frames: [{ pos: {}, hold: {}, acts: [], note: '' }] }, F = dia.frames[0];
+  const pts = preset === 'drill' ? [[7.5, 9.4], [12.4, 6.4], [2.6, 6.4]] : FORM.o5.pts;
+  pts.forEach((p, i) => { const id = 'o' + (i + 1); dia.toks.push({ id, k: 'o', n: String(i + 1) }); F.pos[id] = toCourt(dia.court, p); });
+  dia.toks.push({ id: 'b1', k: 'b', n: '' }); F.hold.b1 = 'o1'; F.pos.b1 = [r2(F.pos.o1[0] + OFF[0]), r2(F.pos.o1[1] + OFF[1])];
+  return dia;
+}
+function fixDia(d) {
+  if (!d || typeof d !== 'object') return null;
+  if (!VB[d.court]) d.court = 'half';
+  d.toks = Array.isArray(d.toks) ? d.toks.filter(t => t && typeof t.id === 'string' && ['o', 'd', 'b', 'c', 't'].indexOf(t.k) >= 0) : [];
+  if (!Array.isArray(d.frames) || !d.frames.length) d.frames = [{}];
+  d.frames = d.frames.map(F => ({
+    pos: F && F.pos && typeof F.pos === 'object' ? F.pos : {},
+    hold: F && F.hold && typeof F.hold === 'object' ? F.hold : {},
+    acts: F && Array.isArray(F.acts) ? F.acts.filter(a => a && typeof a.t === 'string' && Array.isArray(a.p) && a.p.length) : [],
+    note: F && typeof F.note === 'string' ? F.note : ''
+  }));
+  return d;
+}
+function fixItem(it) {
+  if (!it || typeof it !== 'object' || typeof it.id !== 'string' || !/^[A-Za-z0-9_.~:@+-]{1,120}$/.test(it.id)) return null;
+  if (it.k === 'play' || it.k === 'drill') { it.dia = fixDia(it.dia); if (!it.dia) return null; }
+  else if (it.k === 'sess') {
+    it.blocks = (Array.isArray(it.blocks) ? it.blocks : []).filter(b => b && typeof b === 'object').map(b => Object.assign({ id: uid('b'), t: 'free', ref: null, title: '', min: 0, ph: 'main', note: '' }, b));
+    it.blocks.forEach(b => { if (!PH[b.ph]) b.ph = 'main'; });
+  } else return null;
+  if (typeof it.name !== 'string') it.name = 'Sin nombre';
+  return it;
+}
+
+/* ---------- dibujo SVG ---------- */
+const TOKG = '<g font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="700" text-anchor="middle">';
+function arrowHead(poly, pen) {
+  const tip = last(poly), d = dirAt(poly, Math.max(0, plen(poly) - .2));
+  const b = [tip[0] - d[0] * .44, tip[1] - d[1] * .44], n = [-d[1] * .21, d[0] * .21];
+  return `<path d="M${P(tip)}L${P([b[0] + n[0], b[1] + n[1]])}L${P([b[0] - n[0], b[1] - n[1]])}Z" fill="${pen}"/>`;
+}
+function zig(poly) {
+  const L = plen(poly), end = L - .5, out = [poly[0]];
+  let side = 1;
+  for (let s = Math.min(.35, Math.max(0, end)); s < end; s += .3) { const p = at(poly, s), d = dirAt(poly, s); out.push([p[0] - d[1] * .17 * side, p[1] + d[0] * .17 * side]); side = -side; }
+  out.push(at(poly, Math.max(0, L - .32)));
+  return out;
+}
+function actSVG(a, pos, pal) {
+  let poly = actGeom(a, pos);
+  if (!poly || poly.length < 2 || plen(poly) < .25) return '';
+  const pen = pal.pen, sw = '.075';
+  if (a.t === 'pass') { poly = trimEnd(poly, a.to ? .52 : .05); if (plen(poly) < .35) return ''; return `<path d="${dLine(trimEnd(poly, .3))}" fill="none" stroke="${pen}" stroke-width="${sw}" stroke-dasharray=".3 .2"/>` + arrowHead(poly, pen); }
+  if (a.t === 'shot') { poly = trimEnd(poly, .3); if (plen(poly) < .35) return ''; return `<path d="${dLine(trimEnd(poly, .3))}" fill="none" stroke="${pen}" stroke-width=".11" stroke-linecap="round" stroke-dasharray=".01 .2"/>` + arrowHead(poly, pen); }
+  if (a.t === 'scr') {
+    const e = last(poly), d = dirAt(poly, Math.max(0, plen(poly) - .15)), n = [-d[1] * .48, d[0] * .48];
+    return `<path d="${dLine(poly)}" fill="none" stroke="${pen}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M${P([e[0] + n[0], e[1] + n[1]])}L${P([e[0] - n[0], e[1] - n[1]])}" stroke="${pen}" stroke-width=".13" stroke-linecap="round"/>`;
+  }
+  if (a.t === 'drib') return `<path d="${dLine(zig(poly))}" fill="none" stroke="${pen}" stroke-width="${sw}" stroke-linejoin="round"/>` + arrowHead(poly, pen);
+  return `<path d="${dLine(trimEnd(poly, .3))}" fill="none" stroke="${pen}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>` + arrowHead(poly, pen);
+}
+const actsSVG = (acts, pos, pal) => acts.map(a => actSVG(a, pos, pal)).join('');
+function tokSVG(t, p, pal, sel) {
+  let s = `<g transform="translate(${r2(p[0])} ${r2(p[1])})">`;
+  if (sel) s += `<circle r=".74" fill="none" stroke="${pal.ring}" stroke-width=".08" stroke-dasharray=".2 .12"/>`;
+  if (t.k === 'o') s += `<circle r=".46" fill="${pal.off}" stroke="${pal.stroke}" stroke-width=".07"/><text y=".19" font-size=".54" fill="#fff">${esc(t.n)}</text>`;
+  else if (t.k === 'd') s += `<rect x="-.47" y="-.47" width=".94" height=".94" rx=".18" fill="${pal.def}" stroke="${pal.stroke}" stroke-width=".07"/><text y=".16" font-size=".44" fill="#fff">X${esc(t.n)}</text>`;
+  else if (t.k === 't') s += `<circle r=".46" fill="#fff" stroke="${pal.def}" stroke-width=".09"/><text y=".19" font-size=".54" fill="${pal.def}">E</text>`;
+  else if (t.k === 'c') s += `<path d="M0 -.42L.38 .32H-.38Z" fill="${pal.cone}" stroke="#2b2200" stroke-width=".05" stroke-linejoin="round"/><path d="M-.19 .02H.19" stroke="#fff" stroke-width=".07"/>`;
+  else if (t.k === 'b') s += `<circle r=".25" fill="${pal.ball}" stroke="#3a1c06" stroke-width=".045"/><path d="M-.25 0H.25M0 -.25V.25M-.17 -.18Q0 0 -.17 .18M.17 -.18Q0 0 .17 .18" fill="none" stroke="#3a1c06" stroke-width=".03"/>`;
+  return s + '</g>';
+}
+const ORDER = { c: 0, t: 1, d: 2, o: 3, b: 4 };
+function toksSVG(dia, pos, pal, sel) {
+  return dia.toks.filter(t => pos[t.id]).sort((a, b) => ORDER[a.k] - ORDER[b.k]).map(t => tokSVG(t, pos[t.id], pal, sel === t.id)).join('');
+}
+function diaInner(dia, fi, pal, opt) {
+  opt = opt || {};
+  fi = clamp(fi, 0, dia.frames.length - 1);
+  const F = dia.frames[fi], base = posMap(dia, F);
+  const anim = opt.t != null && dia.frames[fi + 1];
+  const pos = anim ? animPos(dia, fi, opt.t) : base;
+  return courtSVG(dia.court, pal, opt.detail) + `<g opacity="${anim ? .35 : 1}">${actsSVG(F.acts, base, pal)}</g>` + TOKG + toksSVG(dia, pos, pal) + '</g>';
+}
+function diaSVG(dia, fi, pal, cls) { return `<svg${cls ? ` class="${cls}"` : ''} viewBox="${VB[dia.court].join(' ')}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${diaInner(dia, fi, pal)}</svg>`; }
+
+/* ---------- almacenamiento (adaptador portable) ---------- */
+const Store = (() => {
+  const LK = 'pb.items.v1', items = new Map(), pending = new Map(), inflight = new Set(), subs = [], retries = {};
+  let mode = 'boot', ready = false, loaded = false, col = null, timer = 0, waitT = 0;
+  const TXT = { boot: 'Conectando…', ok: 'Guardado', saving: 'Guardando…', local: 'En este dispositivo', wait: 'Sin conexión', err: 'Error al guardar' };
+  const setS = s => { const el = $('#sync'); el.dataset.s = s; el.title = TXT[s] || ''; $('#syncT').textContent = TXT[s] || ''; };
+  const emit = () => subs.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+  function useLocal() {
+    mode = 'local'; ready = true; loaded = true;
+    try { const o = JSON.parse(localStorage.getItem(LK) || '{}'); for (const k in o) { const it = fixItem(o[k]); if (it && !items.has(it.id)) items.set(it.id, it); } } catch (_) { /* sin almacenamiento */ }
+    if (pending.size) flush(); else setS('local');
+    emit();
+  }
+  function saveLocal() { try { localStorage.setItem(LK, JSON.stringify(Object.fromEntries(items))); setS('local'); } catch (_) { setS('err'); } }
+  async function init() {
+    const C = window.claude;
+    if (!C || typeof C.use !== 'function') { useLocal(); return; }
+    setS('boot');
+    let settled = false;
+    const fb = setTimeout(() => { if (!settled) { settled = true; useLocal(); } }, 9000);
+    try {
+      const res = await Promise.all([C.use('db'), C.use('user')]);
+      const db = res[0], user = res[1];
+      const id = user && typeof user.id === 'function' ? await user.id() : null;
+      if (settled) return;
+      settled = true; clearTimeout(fb);
+      if (!db || !id) { useLocal(); return; }
+      mode = 'db'; col = db.collection('data/users/' + id);
+      waitT = setTimeout(() => { if (!ready) setS('wait'); }, 10000);
+      col.onSnapshot(snap => {
+        let ch = false;
+        for (const c of snap.docChanges()) {
+          const did = c.doc.id;
+          if (pending.has(did) || inflight.has(did)) continue;
+          if (c.type === 'removed') { if (items.delete(did)) ch = true; continue; }
+          const it = fixItem(clone(c.doc.data()));
+          if (!it) continue;
+          const cur = items.get(did);
+          if (!cur || (+it.u || 0) >= (+cur.u || 0)) { items.set(did, it); ch = true; }
+        }
+        const first = !loaded; loaded = true;
+        if (!snap.metadata.fromCache && !ready) { ready = true; clearTimeout(waitT); setS(pending.size ? 'saving' : 'ok'); flush(); }
+        if (ch || first) emit();
+      }, () => { clearTimeout(waitT); loaded = true; setS('err'); emit(); });
+    } catch (_) { if (!settled) { settled = true; clearTimeout(fb); useLocal(); } }
+  }
+  function queue() { clearTimeout(timer); if (mode !== 'boot') setS(mode === 'local' ? 'local' : 'saving'); timer = setTimeout(flush, 450); }
+  function flush() {
+    if (mode === 'local') { pending.clear(); saveLocal(); return; }
+    if (mode !== 'db' || !ready) return;
+    pending.forEach((it, id) => {
+      if (inflight.has(id)) return;
+      pending.delete(id); inflight.add(id);
+      let p;
+      try { const ref = col.doc(id); p = it ? ref.set(clone(it)) : ref.delete(); } catch (e) { p = Promise.reject(e); }
+      p.then(() => { retries[id] = 0; }, e => {
+        const code = e && e.code;
+        if (code === 'unavailable' && !retries[id]) { retries[id] = 1; if (!pending.has(id)) pending.set(id, it); setTimeout(flush, 800 + Math.random() * 800); }
+        else { setS('err'); console.warn('No se pudo guardar', code || e); }
+      }).then(() => {
+        inflight.delete(id);
+        if (pending.has(id)) flush();
+        else if (!pending.size && !inflight.size && $('#sync').dataset.s !== 'err') setS('ok');
+      });
+    });
+  }
+  return {
+    init,
+    put(it) { if (!it || !it.id) return; items.set(it.id, it); pending.set(it.id, it); queue(); emit(); },
+    del(id) { items.delete(id); pending.set(id, null); queue(); emit(); },
+    get: id => items.get(id),
+    all: () => Array.from(items.values()),
+    list: k => Array.from(items.values()).filter(x => x.k === k).sort((a, b) => (+b.u || 0) - (+a.u || 0)),
+    on: f => subs.push(f),
+    mode: () => mode,
+    loading: () => mode === 'boot' || (mode === 'db' && !loaded)
+  };
+})();
+
+/* ---------- plantillas ---------- */
+function mk(k, base, court, toks, steps) {
+  const dia = { court, toks: [], frames: [] }, F0 = { pos: {}, hold: {}, acts: [], note: '' }, cnt = {};
+  for (const [kk, n, x, y, h] of toks) {
+    cnt[kk] = (cnt[kk] || 0) + 1;
+    const id = kk === 'o' || kk === 'd' ? kk + n : kk + cnt[kk];
+    dia.toks.push({ id, k: kk, n: kk === 'o' || kk === 'd' ? String(n) : '' });
+    F0.pos[id] = [x, y]; if (h) F0.hold[id] = h;
+  }
+  for (const t of dia.toks) if (t.k === 'b' && F0.hold[t.id]) { const hp = F0.pos[F0.hold[t.id]]; F0.pos[t.id] = [r2(hp[0] + OFF[0]), r2(hp[1] + OFF[1])]; }
+  dia.frames.push(F0);
+  steps.forEach((st, i) => {
+    const F = dia.frames[i], pos = posMap(dia, F);
+    F.note = st[0];
+    F.acts = st.slice(1).map((s, j) => {
+      const a = { id: 'a' + i + '-' + j, t: s[0], f: s[1], to: null, p: null };
+      if (a.t === 'pass') { a.to = s[2]; a.p = [pos[a.f].slice(), pos[a.to].slice()]; }
+      else if (a.t === 'shot') a.p = [pos[a.f].slice(), nearestRim(court, pos[a.f])];
+      else a.p = [pos[a.f].slice()].concat(s[2]);
+      return a;
+    });
+    dia.frames.push(advance(dia, i));
+  });
+  return Object.assign({ k, tpl: true, c: 0, u: 0, dia }, base);
+}
+const TPL = {
+  play: [
+    mk('play', { id: 't-pnr', name: 'Pick and roll central', cat: 'Ataque posicional', notes: 'Bloqueo directo en el centro con continuación del pívot. Lecturas: pase al pívot que continúa, descarga a la esquina débil o tiro del base si su defensor pasa por detrás del bloqueo.' }, 'half',
+      [['o', 1, 7.5, 9.6], ['o', 2, 12.6, 6.4], ['o', 3, 2.4, 6.4], ['o', 4, 14.4, 1.0], ['o', 5, 9.6, 5.6], ['b', '', 0, 0, 'o1']],
+      [['5 sube a bloquear al defensor de 1', ['scr', 'o5', [[9.0, 7.3], [8.5, 8.8]]]],
+        ['1 ataca el bloqueo hacia la izquierda; 5 continúa al aro; 3 baja a la esquina y 2 sube a la cima', ['drib', 'o1', [[6.6, 8.9], [5.3, 7.4], [4.6, 5.4]]], ['cut', 'o5', [[8.7, 6.6], [8.2, 3.8], [7.9, 2.6]]], ['cut', 'o3', [[1.6, 4.2], [0.6, 1.2]]], ['cut', 'o2', [[11.2, 8.4], [9.6, 9.6]]]],
+        ['Lectura: pase a 5 en la continuación', ['pass', 'o1', 'o5']]]),
+    mk('play', { id: 't-dho', name: 'Mano a mano en el ala', cat: 'Ataque posicional', notes: 'Entrega de mano a mano para que 2 ataque el medio con ventaja. Si el defensor de 2 se adelanta, 2 corta por la puerta de atrás.' }, 'half',
+      [['o', 1, 7.5, 9.6], ['o', 2, 12.6, 6.4], ['o', 3, 2.4, 6.4], ['o', 4, 14.4, 1.0], ['o', 5, 4.6, 2.4], ['b', '', 0, 0, 'o1']],
+      [['1 bota hacia el ala; 2 baja para fijar a su defensor', ['drib', 'o1', [[9.4, 9.3], [11.0, 8.2]]], ['cut', 'o2', [[13.0, 5.0], [13.2, 4.2]]]],
+        ['2 sube y recibe la entrega; 1 se abre al ala', ['cut', 'o2', [[12.8, 6.6], [11.6, 8.6], [10.4, 9.2]]], ['pass', 'o1', 'o2'], ['cut', 'o1', [[12.0, 7.4], [12.7, 6.3]]]],
+        ['2 ataca el medio; 5 libera la zona', ['drib', 'o2', [[9.0, 8.2], [8.0, 5.4], [7.8, 3.0]]], ['cut', 'o5', [[3.4, 2.0], [2.0, 2.2]]]]]),
+    mk('play', { id: 't-box', name: 'Saque de fondo: caja', cat: 'Saque de fondo', notes: 'Bloqueo hacia abajo de 4 para 2 y continuación de 4 al aro. Opciones: 4 tras bloquear, 2 para el tiro desde arriba o 3 en la esquina.' }, 'half',
+      [['o', 1, 9.8, -0.7], ['o', 2, 4.6, 2.4], ['o', 3, 10.4, 2.5], ['o', 4, 4.8, 6.0], ['o', 5, 10.2, 6.0], ['b', '', 0, 0, 'o1']],
+      [['4 bloquea hacia abajo para 2; 3 abre a la esquina', ['scr', 'o4', [[4.7, 4.6], [4.7, 3.5]]], ['cut', 'o3', [[12.6, 1.8], [14.4, 1.0]]]],
+        ['2 sale del bloqueo hacia arriba; 4 continúa al aro; 5 abre', ['cut', 'o2', [[3.6, 4.6], [4.4, 7.2], [6.4, 8.6]]], ['cut', 'o4', [[5.6, 2.6], [6.6, 1.9]]], ['cut', 'o5', [[11.0, 7.0], [12.2, 7.2]]]],
+        ['1 pasa a 4 bajo el aro (o a 2 para el tiro)', ['pass', 'o1', 'o4']]]),
+    mk('play', { id: 't-fb', name: 'Contraataque en 3 carriles', cat: 'Contraataque', notes: 'Carriles anchos, el base por el centro y el pívot corriendo al aro. El trailer llega por detrás para el tiro o el segundo pase.' }, 'full',
+      [['o', 1, 7.0, 7.5], ['o', 2, 8.0, 1.6], ['o', 3, 8.0, 13.4], ['o', 4, 3.0, 9.6], ['o', 5, 5.5, 4.4], ['b', '', 0, 0, 'o1']],
+      [['1 avanza por el centro; 2 y 3 llenan los carriles; 5 corre al aro; 4 llega de trailer', ['drib', 'o1', [[11.5, 7.6], [16.5, 7.5], [19.6, 7.5]]], ['cut', 'o2', [[14.0, 1.4], [20.0, 1.4], [23.0, 1.8]]], ['cut', 'o3', [[14.0, 13.6], [20.0, 13.6], [23.0, 13.2]]], ['cut', 'o5', [[11.0, 4.6], [18.0, 5.2], [24.4, 6.2]]], ['cut', 'o4', [[8.0, 9.4], [13.5, 9.2], [16.6, 8.8]]]],
+        ['1 pasa al ala; 4 se ubica para el tiro', ['pass', 'o1', 'o2'], ['cut', 'o4', [[18.4, 9.6], [20.2, 10.2]]]],
+        ['2 pasa adentro a 5', ['pass', 'o2', 'o5']]]),
+    mk('play', { id: 't-z23', name: 'Zona 2-3: desplazamientos', cat: 'Defensa', notes: 'Movimientos básicos de la zona 2-3 según dónde está el balón. Cada defensor se mueve con el pase, no después.' }, 'half',
+      [['o', 1, 7.5, 9.6], ['o', 2, 12.6, 6.4], ['o', 3, 2.4, 6.4], ['o', 4, 13.7, 1.5], ['o', 5, 7.5, 5.2], ['b', '', 0, 0, 'o1'], ['d', 1, 5.7, 6.9], ['d', 2, 9.3, 6.9], ['d', 3, 2.9, 3.2], ['d', 4, 12.1, 3.4], ['d', 5, 7.5, 2.6]],
+      [['Pase al ala: X2 sale al balón, X1 cierra el poste alto, X4 toma al corto, X5 se corre al lado del balón y X3 ayuda en el centro', ['pass', 'o1', 'o2'], ['cut', 'd2', [[11.0, 6.9], [11.7, 6.4]]], ['cut', 'd1', [[6.8, 6.6], [7.4, 6.1]]], ['cut', 'd4', [[12.4, 2.6], [12.6, 1.9]]], ['cut', 'd5', [[8.4, 2.4], [9.2, 2.3]]], ['cut', 'd3', [[4.2, 3.4], [5.4, 3.7]]]],
+        ['Pase al poste alto: X5 sube a defenderlo y el resto cierra la zona', ['pass', 'o2', 'o5'], ['cut', 'd5', [[8.4, 3.4], [7.6, 4.2]]], ['cut', 'd2', [[10.8, 6.0], [9.9, 5.8]]], ['cut', 'd4', [[11.4, 2.6], [10.2, 2.4]]], ['cut', 'd3', [[5.0, 3.0], [4.9, 2.5]]]]])
+  ],
+  drill: [
+    mk('drill', { id: 't-rueda', name: 'Rueda de bandejas', cat: 'Finalización', dur: 10, ply: '6–12', lvl: LVLS[0], mat: '1 balón cada 2 jugadores', obj: 'Automatizar la bandeja de derecha con ritmo de dos tiempos.', desc: 'Dos filas: con balón en el ala derecha y sin balón en el ala izquierda. El primero de la derecha bota y hace bandeja; el de la izquierda corta, toma el rebote y pasa al siguiente con balón. Cada uno cambia de fila.', keys: 'Último bote fuerte y lejos del defensor\nDespegue con la pierna izquierda\nMano derecha alta, al cuadrado del tablero\nRebote sin dejar picar el balón' }, 'half',
+      [['o', 1, 12.0, 8.6], ['o', 2, 12.8, 9.6], ['o', 3, 13.6, 10.6], ['o', 4, 3.0, 8.6], ['o', 5, 2.2, 9.6], ['o', 6, 1.4, 10.6], ['b', '', 0, 0, 'o1']],
+      [['1 bota hacia el aro y hace bandeja de derecha; 4 corta para tomar el rebote', ['drib', 'o1', [[10.8, 6.4], [9.3, 3.8], [8.5, 2.3]]], ['cut', 'o4', [[4.2, 6.2], [5.6, 3.6], [6.5, 2.5]]]],
+        ['Bandeja', ['shot', 'o1']],
+        ['4 toma el rebote; 1 se va al final de la fila izquierda', ['pass', 'b1', 'o4'], ['cut', 'o1', [[6.0, 5.4], [3.0, 8.4], [0.8, 11.6]]]],
+        ['4 pasa al siguiente de la fila con balón y va al final de esa fila', ['pass', 'o4', 'o2'], ['cut', 'o4', [[9.2, 4.6], [12.6, 8.6], [14.4, 11.6]]]]]),
+    mk('drill', { id: 't-tiro5', name: 'Tiro en 5 posiciones', cat: 'Tiro', dur: 12, ply: '2–3 por canasta', lvl: LVLS[1], mat: '1–2 balones por canasta, 5 conos', obj: 'Tiro en recepción desde distintos ángulos con buena mecánica.', desc: 'El tirador recorre 5 conos: esquina, ala, frente, ala y esquina. El pasador, debajo del aro, pasa, toma el rebote y vuelve a pasar. Cambian de rol en cada vuelta completa.', keys: 'Manos listas antes de recibir\nPies apuntando al aro\nMismo gesto en cada tiro\nPasador: pase al bolsillo de tiro' }, 'half',
+      [['c', '', 13.1, 1.6], ['c', '', 11.5, 5.5], ['c', '', 7.5, 7.2], ['c', '', 3.5, 5.5], ['c', '', 1.9, 1.6], ['o', 1, 12.4, 2.1], ['t', '', 7.5, 3.0], ['b', '', 0, 0, 't1']],
+      [['El pasador pasa al tirador en el primer cono', ['pass', 't1', 'o1']],
+        ['Tiro en recepción', ['shot', 'o1']],
+        ['El pasador toma el rebote; el tirador va al siguiente cono', ['pass', 'b1', 't1'], ['cut', 'o1', [[12.4, 3.6], [11.0, 5.2]]]],
+        ['Nuevo pase y tiro; seguir así por los 5 conos', ['pass', 't1', 'o1']]]),
+    mk('drill', { id: 't-1c1', name: '1c1 desde el ala con cierre', cat: 'Defensa', dur: 15, ply: '4–10', lvl: LVLS[1], mat: '1 balón por grupo', obj: 'Cierre defensivo controlado y ataque al cierre.', desc: 'El defensor, debajo del aro con balón, pasa al atacante del ala y cierra. Se juega 1c1 hasta canasta o rebote defensivo. Rotan: el atacante pasa a defender.', keys: 'Cierre con pasos cortos al final\nManos altas, una hacia el balón\nCerrar el camino a la línea de fondo\nAtacante: leer el pie adelantado del defensor' }, 'half',
+      [['o', 1, 12.6, 6.4], ['d', 1, 7.5, 2.4], ['b', '', 0, 0, 'd1']],
+      [['X1 pasa a 1 y cierra', ['pass', 'd1', 'o1'], ['cut', 'd1', [[10.0, 4.2], [11.7, 5.6]]]],
+        ['1 ataca el cierre por la línea de fondo; X1 le corta el camino', ['drib', 'o1', [[13.4, 4.6], [12.6, 2.4], [9.6, 1.5]]], ['cut', 'd1', [[12.4, 4.0], [11.6, 2.4], [10.0, 2.4]]]],
+        ['Finalización o rebote defensivo', ['shot', 'o1']]]),
+    mk('drill', { id: 't-pyc', name: 'Pase y corte (dame y vete)', cat: 'Pase', dur: 10, ply: 'Grupos de 3', lvl: LVLS[0], mat: '1 balón por grupo', obj: 'Pasar y cortar al aro con cambio de ritmo.', desc: '1 pasa al ala y corta hacia el aro; recibe la devolución y finaliza. 3 reemplaza arriba. Rotan posiciones en cada repetición.', keys: 'Pasar y cortar en el mismo momento\nCambio de ritmo en el corte\nPase a la mano lejana del defensor' }, 'half',
+      [['o', 1, 7.5, 9.4], ['o', 2, 12.4, 6.4], ['o', 3, 2.6, 6.4], ['b', '', 0, 0, 'o1']],
+      [['1 pasa a 2 y corta al aro; 3 reemplaza arriba', ['pass', 'o1', 'o2'], ['cut', 'o1', [[8.6, 7.0], [8.4, 4.4], [7.9, 2.6]]], ['cut', 'o3', [[4.2, 7.6], [6.6, 9.3]]]],
+        ['2 devuelve el pase a 1', ['pass', 'o2', 'o1']],
+        ['Bandeja', ['shot', 'o1']]]),
+    mk('drill', { id: 't-zz', name: 'Zig-zag defensivo', cat: 'Defensa', dur: 8, ply: 'Parejas', lvl: LVLS[1], mat: '1 balón por pareja', obj: 'Desplazamientos defensivos y cambios de dirección.', desc: 'En parejas, el atacante bota en zig-zag desde el medio campo hasta la línea de fondo y el defensor lo acompaña con desplazamientos laterales. Vuelven cambiando de rol.', keys: 'Base amplia, cadera baja\nNo cruzar los pies\nCabeza a la altura del balón\nAtacante: cambio de mano en cada giro' }, 'half',
+      [['o', 1, 3.4, 13.0], ['d', 1, 3.4, 11.9], ['o', 2, 11.6, 13.0], ['d', 2, 11.6, 11.9], ['b', '', 0, 0, 'o1'], ['b', '', 0, 0, 'o2']],
+      [['Zig-zag hasta la línea de fondo', ['drib', 'o1', [[5.6, 10.6], [2.0, 7.8], [5.6, 5.0], [2.6, 2.0]]], ['cut', 'd1', [[5.6, 9.5], [2.0, 6.7], [5.6, 3.9], [2.6, 0.9]]], ['drib', 'o2', [[9.4, 10.6], [13.0, 7.8], [9.4, 5.0], [12.4, 2.0]]], ['cut', 'd2', [[9.4, 9.5], [13.0, 6.7], [9.4, 3.9], [12.4, 0.9]]]]]),
+    mk('drill', { id: 't-slalom', name: 'Slalom con conos y bandeja', cat: 'Manejo de balón', dur: 8, ply: 'Todo el equipo en 2 filas', lvl: LVLS[0], mat: '4 conos por fila, 1 balón por jugador', obj: 'Cambios de mano y protección del balón en velocidad.', desc: 'Zig-zag entre conos con cambio de mano en cada uno (por delante, por detrás o entre las piernas, según el nivel) y bandeja al final.', keys: 'Cambiar de mano lejos del cono\nMirar al frente, no al balón\nAcelerar después de cada cambio' }, 'half',
+      [['c', '', 4.0, 12.0], ['c', '', 4.0, 10.2], ['c', '', 4.0, 8.4], ['c', '', 4.0, 6.6], ['o', 1, 4.0, 13.6], ['b', '', 0, 0, 'o1']],
+      [['Slalom con cambio de mano en cada cono', ['drib', 'o1', [[5.1, 12.0], [2.9, 10.2], [5.1, 8.4], [2.9, 6.6], [4.6, 4.6], [6.6, 2.5]]]],
+        ['Bandeja', ['shot', 'o1']]]),
+    mk('drill', { id: 't-3h', name: 'Tres hombres (la trenza)', cat: 'Transición', dur: 10, ply: 'Grupos de 3', lvl: LVLS[1], mat: '1 balón por grupo', obj: 'Pase en carrera y ocupación de carriles.', desc: 'Tres jugadores en la línea de fondo. El del centro pasa a un lado y corre por detrás del receptor; así sucesivamente hasta el otro aro, donde terminan con bandeja.', keys: 'Pase adelantado, al pecho\nCorrer por detrás del que recibe\nMantener la separación entre carriles' }, 'full',
+      [['o', 1, 1.0, 7.5], ['o', 2, 1.0, 12.8], ['o', 3, 1.0, 2.2], ['b', '', 0, 0, 'o1']],
+      [['1 pasa a 2 y corre por detrás', ['pass', 'o1', 'o2'], ['cut', 'o1', [[4.0, 10.2], [7.0, 12.8]]], ['cut', 'o2', [[3.6, 10.6], [6.6, 8.0]]], ['cut', 'o3', [[4.2, 2.0], [8.6, 2.6]]]],
+        ['2 pasa a 3 y corre por detrás', ['pass', 'o2', 'o3'], ['cut', 'o2', [[10.0, 5.0], [13.0, 2.2]]], ['cut', 'o3', [[11.0, 4.4], [13.4, 7.4]]], ['cut', 'o1', [[10.4, 13.0], [14.4, 12.4]]]],
+        ['3 pasa a 1 y corre por detrás', ['pass', 'o3', 'o1'], ['cut', 'o3', [[16.6, 10.2], [19.6, 12.8]]], ['cut', 'o1', [[17.0, 11.4], [19.8, 8.6]]], ['cut', 'o2', [[16.6, 2.0], [20.2, 2.6]]]],
+        ['1 ataca el aro; 2 y 3 van al rebote', ['drib', 'o1', [[23.2, 8.2], [25.4, 7.9]]], ['cut', 'o2', [[23.4, 3.6], [25.0, 5.6]]], ['cut', 'o3', [[23.4, 11.6], [25.0, 9.6]]]],
+        ['Bandeja', ['shot', 'o1']]])
+  ],
+  sess: [{
+    id: 't-clase', k: 'sess', tpl: true, name: 'Clase de ejemplo: fundamentos U13', date: '', time: '18:00', team: 'U13', goal: 'Pase y corte, tiro en recepción y 1c1 con cierre.', target: 90, notes: '', c: 0, u: 0,
+    blocks: [
+      { id: 'tb1', t: 'free', ref: null, title: 'Movilidad y trote suave', min: 8, ph: 'calor', note: '' },
+      { id: 'tb2', t: 'drill', ref: 't-slalom', title: 'Slalom con conos y bandeja', min: 8, ph: 'calor', note: '' },
+      { id: 'tb3', t: 'drill', ref: 't-rueda', title: 'Rueda de bandejas', min: 10, ph: 'calor', note: 'Primero de derecha, después de izquierda' },
+      { id: 'tb4', t: 'drill', ref: 't-pyc', title: 'Pase y corte (dame y vete)', min: 12, ph: 'main', note: '' },
+      { id: 'tb5', t: 'drill', ref: 't-tiro5', title: 'Tiro en 5 posiciones', min: 12, ph: 'main', note: 'Contar encestados por pareja' },
+      { id: 'tb6', t: 'drill', ref: 't-1c1', title: '1c1 desde el ala con cierre', min: 15, ph: 'main', note: '' },
+      { id: 'tb7', t: 'play', ref: 't-pnr', title: 'Pick and roll central', min: 12, ph: 'main', note: '5c0 y después 5c5 a media velocidad' },
+      { id: 'tb8', t: 'free', ref: null, title: 'Tiros libres por parejas', min: 8, ph: 'calma', note: '' },
+      { id: 'tb9', t: 'free', ref: null, title: 'Estiramientos y charla final', min: 5, ph: 'calma', note: '' }
+    ]
+  }]
+};
+const TPLMAP = {};
+TPL.play.concat(TPL.drill, TPL.sess).forEach(t => { TPLMAP[t.id] = t; });
+const getAny = id => (id && (Store.get(id) || TPLMAP[id])) || null;
+
+/* ---------- interfaz general ---------- */
+let toastT = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800); }
+function dialog(title, body, acts) {
+  const d = $('#dlg');
+  $('#dlgT').textContent = title; $('#dlgB').innerHTML = body;
+  d._acts = acts || [];
+  $('#dlgA').innerHTML = d._acts.map((a, i) => `<button class="btn ${a.cls || ''}" type="button" data-di="${i}">${esc(a.label)}</button>`).join('');
+  d.hidden = false;
+  const b = $('#dlgA button:last-child'); if (b) b.focus();
+}
+function closeDlg() { $('#dlg').hidden = true; $('#dlgB').innerHTML = ''; }
+function confirmDlg(title, text, label, fn) { dialog(title, `<p>${esc(text)}</p>`, [{ label: 'Cancelar' }, { label, cls: 'danger', fn }]); }
+$('#dlg').addEventListener('click', e => {
+  if (e.target.id === 'dlg') { closeDlg(); return; }
+  const b = e.target.closest('[data-di]'); if (!b) return;
+  const a = $('#dlg')._acts[+b.dataset.di];
+  closeDlg(); if (a && a.fn) a.fn();
+});
+function closeMenu() { const m = $('#menu'); m.hidden = true; m.dataset.anchor = ''; }
+function menu(anchor, items) {
+  const m = $('#menu');
+  if (!m.hidden && m.dataset.anchor === anchor.id) { closeMenu(); return; }
+  m._items = items;
+  m.innerHTML = items.map((it, i) => it.sep ? `<p class="mh">${esc(it.sep)}</p>` : `<button type="button" role="menuitem" data-mi="${i}">${it.icon || ''}<span>${esc(it.label)}</span></button>`).join('');
+  m.hidden = false; m.dataset.anchor = anchor.id;
+  const r = anchor.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+  const side = getComputedStyle($('#rail')).flexDirection === 'column';
+  let x, y;
+  if (side) { x = r.right + 8; y = clamp(r.top, 8, innerHeight - mh - 8); }
+  else { x = clamp(r.left, 8, innerWidth - mw - 8); y = r.bottom + 6; if (y + mh > innerHeight - 8) y = Math.max(8, r.top - mh - 6); }
+  m.style.left = x + 'px'; m.style.top = y + 'px';
+}
+$('#menu').addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (!b) return; const it = $('#menu')._items[+b.dataset.mi]; closeMenu(); if (it && it.fn) it.fn(); });
+document.addEventListener('pointerdown', e => { const m = $('#menu'); if (!m.hidden && !m.contains(e.target) && !(e.target.closest && e.target.closest('#addBtn,#formBtn'))) closeMenu(); }, true);
+addEventListener('resize', closeMenu);
+// botones − / + de cualquier campo numérico
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-st]'); if (!b) return;
+  const inp = b.parentElement.querySelector('input'); if (!inp) return;
+  const mn = inp.min !== '' ? +inp.min : -Infinity, mx = inp.max !== '' ? +inp.max : Infinity;
+  inp.value = clamp((parseInt(inp.value, 10) || 0) + +b.dataset.st, mn, mx);
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+});
+// En Claude las descargas pasan por la capacidad `downloads`; fuera de Claude (PWA/Capacitor) se usa un enlace normal.
+let DL = null;
+try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(ns => { DL = ns; }, () => {}); } catch (_) { /* */ }
+async function saveFile(name, data, mime) {
+  const C = window.claude;
+  if (C && typeof C.use === 'function') {
+    let ns = DL; if (!ns) { try { ns = await C.use('downloads'); } catch (_) { ns = null; } }
+    if (!ns) { toast('La descarga no está disponible en esta vista'); return false; }
+    try { await ns.save({ filename: name, data }); toast('Archivo listo'); return true; }
+    catch (e) { const c = e && e.code; toast(c === 'declined' ? 'Descarga cancelada' : c === 'rate_limited' ? 'Esperá un momento y probá de nuevo' : 'No se pudo descargar'); return false; }
+  }
+  const blob = data instanceof Blob ? data : new Blob([data], { type: mime });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  return true;
+}
+
+/* ---------- pizarra ---------- */
+const svg = $('#court');
+let scratch = null;
+try { scratch = fixDia(JSON.parse(localStorage.getItem('pb.scratch.v1') || 'null')); } catch (_) { scratch = null; }
+if (!scratch) scratch = newDia('half');
+const ed = { item: null, isNew: false, dia: scratch, fi: 0, tool: 'move', sel: null, undo: [], redo: [], play: null };
+let curCourt = null, drag = null;
+function saveScratch() { try { localStorage.setItem('pb.scratch.v1', JSON.stringify(scratch)); } catch (_) { /* opcional */ } }
+const curF = () => ed.dia.frames[ed.fi];
+const snapshot = () => JSON.stringify({ d: ed.dia, fi: ed.fi });
+function pushUndo() { ed.undo.push(snapshot()); if (ed.undo.length > 80) ed.undo.shift(); ed.redo = []; }
+function restore(s) { const o = JSON.parse(s); ed.dia = o.d; if (ed.item) ed.item.dia = o.d; else scratch = o.d; ed.fi = clamp(o.fi, 0, o.d.frames.length - 1); }
+function persist() { if (ed.item) { ed.item.u = Date.now(); ed.isNew = false; Store.put(ed.item); } else saveScratch(); }
+function changed() { renderBoard(); persist(); }
+function undo() { if (ed.play || !ed.undo.length) return; ed.redo.push(snapshot()); restore(ed.undo.pop()); ed.sel = null; changed(); }
+function redo() { if (ed.play || !ed.redo.length) return; ed.undo.push(snapshot()); restore(ed.redo.pop()); ed.sel = null; changed(); }
+
+function renderBoard() {
+  if (!ed.dia) return;
+  ed.fi = clamp(ed.fi, 0, ed.dia.frames.length - 1);
+  const dia = ed.dia, F = curF();
+  if (curCourt !== dia.court) {
+    curCourt = dia.court; const vb = VB[dia.court];
+    svg.setAttribute('viewBox', vb.join(' ')); svg.style.aspectRatio = vb[2] + ' / ' + vb[3];
+    $('#Lc').innerHTML = courtSVG(dia.court, PAL.screen, true);
+  }
+  const pos = posMap(dia, F);
+  const pF = ed.fi > 0 ? dia.frames[ed.fi - 1] : null;
+  $('#Lg').innerHTML = pF ? actsSVG(pF.acts, posMap(dia, pF), PAL.screen) : '';
+  $('#La').innerHTML = actsSVG(F.acts, pos, PAL.screen);
+  $('#Lt').innerHTML = toksSVG(dia, pos, PAL.screen, ed.sel);
+  $('#Ld').innerHTML = '';
+  $('#frames').innerHTML = dia.frames.map((f, i) => `<button class="fr${i === ed.fi ? ' on' : ''}" type="button" data-fi="${i}" aria-label="Paso ${i + 1}"${i === ed.fi ? ' aria-current="step"' : ''}>${i + 1}</button>`).join('');
+  $('#snote').textContent = F.note || '';
+  syncTL();
+}
+function renderLive() { const F = curF(), pos = posMap(ed.dia, F); $('#La').innerHTML = actsSVG(F.acts, pos, PAL.screen); $('#Lt').innerHTML = toksSVG(ed.dia, pos, PAL.screen, ed.sel); }
+function syncTL() {
+  $('#undo').disabled = !ed.undo.length; $('#redo').disabled = !ed.redo.length;
+  $('#delStep').disabled = ed.dia.frames.length < 2;
+  $$('[data-court]').forEach(b => b.classList.toggle('on', b.dataset.court === ed.dia.court));
+  const sn = $('#stepNote'); if (sn && document.activeElement !== sn) sn.value = curF().note || '';
+  const no = $('#stepNo'); if (no) no.textContent = ed.fi + 1;
+}
+function syncTools() { $$('#rail [data-tool]').forEach(b => { const on = b.dataset.tool === ed.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); svg.dataset.tool = ed.tool; }
+
+function svgPt(e) { const m = svg.getScreenCTM(); if (!m) return [0, 0]; const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(m.inverse()); return [q.x, q.y]; }
+function hitTok(p, pos, o) {
+  o = o || {}; let best = null, bd = o.r || .8;
+  for (const t of ed.dia.toks) {
+    if (o.kinds && o.kinds.indexOf(t.k) < 0) continue;
+    if (t.id === o.except) continue;
+    const q = pos[t.id]; if (!q) continue;
+    const d = dist(p, q) + (t.k === 'b' ? .12 : 0);
+    if (d < bd) { bd = d; best = t.id; }
+  }
+  return best;
+}
+function clampPt(p) { const vb = VB[ed.dia.court]; return [r2(clamp(p[0], vb[0] + .45, vb[0] + vb[2] - .45)), r2(clamp(p[1], vb[1] + .45, vb[1] + vb[3] - .45))]; }
+function draftSVG() {
+  const pts = drag.pts; if (pts.length < 2) return '';
+  const line = drag.tool === 'pass' || drag.tool === 'shot';
+  return actSVG({ t: drag.tool, f: null, to: null, p: line ? [pts[0], last(pts)] : pts }, {}, PAL.screen);
+}
+/* Lápiz (Apple Pencil, S Pen…): rechazo de palma y, una vez detectado,
+   "el lápiz dibuja y el dedo mueve fichas" (se puede apagar en el panel). */
+const pen = { seen: false, down: false, last: 0, mode: true };
+try { pen.mode = localStorage.getItem('pb.pen') !== '0'; } catch (_) { /* */ }
+function notePen(e) {
+  if (e.pointerType !== 'pen') return;
+  pen.last = Date.now();
+  if (!pen.seen) { pen.seen = true; renderPanel(); toast(pen.mode ? 'Lápiz detectado: con el lápiz dibujás y con el dedo movés las fichas' : 'Lápiz detectado'); }
+}
+const isPalm = e => e.pointerType === 'touch' && pen.seen && (pen.down || Date.now() - pen.last < 700);
+const penUp = e => { if (e.pointerType === 'pen') { pen.down = false; pen.last = Date.now(); } };
+addEventListener('pointerup', penUp, true);
+addEventListener('pointercancel', penUp, true);
+function cancelDrag() {
+  if (!drag) return;
+  const d = drag; drag = null;
+  try { svg.releasePointerCapture(d.pid); } catch (_) { /* */ }
+  if (d.k === 'tok' && d.moved) restore(d.snap);
+  renderBoard();
+}
+svg.addEventListener('pointerdown', e => {
+  notePen(e);
+  if (e.pointerType === 'pen') { pen.down = true; if (drag && drag.pt === 'touch') cancelDrag(); }
+  else if (isPalm(e)) { e.preventDefault(); return; }
+  if (drag || !ed.dia) return;
+  if (ed.play) { stopPlay(); return; }
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  e.preventDefault(); closeMenu();
+  const p = svgPt(e), F = curF(), pos = posMap(ed.dia, F);
+  const tool = e.pointerType === 'touch' && pen.seen && pen.mode ? 'move' : ed.tool;
+  if (tool === 'erase') { eraseAt(p, pos); return; }
+  if (tool === 'move') {
+    const id = hitTok(p, pos);
+    ed.sel = id;
+    if (id) { drag = { k: 'tok', id, pid: e.pointerId, pt: e.pointerType, off: [pos[id][0] - p[0], pos[id][1] - p[1]], snap: snapshot(), moved: false }; try { svg.setPointerCapture(e.pointerId); } catch (_) { /* */ } }
+    renderLive(); return;
+  }
+  let id = hitTok(p, pos);
+  if (id && kindOf(ed.dia, id) === 'b' && F.hold && F.hold[id]) id = F.hold[id];
+  if (id && kindOf(ed.dia, id) === 'c') id = null;
+  drag = { k: 'draw', tool, id, pid: e.pointerId, pt: e.pointerType, pts: [id ? pos[id].slice() : p] };
+  try { svg.setPointerCapture(e.pointerId); } catch (_) { /* */ }
+});
+svg.addEventListener('pointermove', e => {
+  if (e.pointerType === 'pen') pen.last = Date.now();
+  if (!drag || e.pointerId !== drag.pid) return;
+  if (drag.k === 'tok') {
+    const p = svgPt(e), F = curF();
+    if (kindOf(ed.dia, drag.id) === 'b' && F.hold) delete F.hold[drag.id];
+    F.pos[drag.id] = clampPt([p[0] + drag.off[0], p[1] + drag.off[1]]);
+    drag.moved = true; renderLive();
+    return;
+  }
+  // con lápiz llegan muchos puntos por cuadro: usarlos todos da trazos más fieles
+  const co = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
+  let add = false;
+  for (const ev of (co.length ? co : [e])) { const p = svgPt(ev); if (dist(p, last(drag.pts)) > .12) { drag.pts.push(p); add = true; } }
+  if (add) $('#Ld').innerHTML = draftSVG();
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag; drag = null;
+  if (e.type === 'pointercancel') { if (d.k === 'tok' && d.moved) restore(d.snap); renderBoard(); return; }
+  if (d.k === 'tok') finishMove(d); else finishDraw(d);
+}
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+function finishMove(d) {
+  if (!d.moved) return;
+  const F = curF();
+  if (kindOf(ed.dia, d.id) === 'b') { const pos = posMap(ed.dia, F), h = hitTok(pos[d.id], pos, { r: .95, kinds: ['o', 'd', 't'] }); if (h) { F.hold = F.hold || {}; F.hold[d.id] = h; } }
+  ed.undo.push(d.snap); if (ed.undo.length > 80) ed.undo.shift(); ed.redo = [];
+  changed();
+}
+function finishDraw(d) {
+  $('#Ld').innerHTML = '';
+  const raw = d.pts, tool = d.tool;
+  if (raw.length < 2 || plen(raw) < .6) { renderBoard(); return; }
+  const F = curF(), pos = posMap(ed.dia, F), end = last(raw);
+  const a = { id: uid('a'), t: tool, f: d.id || null, to: null, p: null };
+  if (tool === 'pass') { const tg = hitTok(end, pos, { r: 1.3, except: a.f, kinds: ['o', 'd', 't'] }); a.to = tg; a.p = [raw[0], tg ? pos[tg] : end].map(q => q.map(r2)); }
+  else if (tool === 'shot') a.p = [raw[0].map(r2), nearestRim(ed.dia.court, end)];
+  else { let s = rdp(raw, .12); if (s.length < 2) s = [raw[0], end]; a.p = s.map(q => q.map(r2)); }
+  pushUndo();
+  if (a.f) { const cat = isMove(a.t) ? 1 : 2; F.acts = F.acts.filter(x => !(x.f === a.f && (isMove(x.t) ? 1 : 2) === cat)); }
+  F.acts.push(a);
+  changed();
+}
+function removeTok(id) {
+  const d = ed.dia;
+  d.toks = d.toks.filter(t => t.id !== id);
+  for (const F of d.frames) {
+    for (const b in F.hold) if (F.hold[b] === id) { const hp = F.pos[id]; if (hp) F.pos[b] = [r2(hp[0] + OFF[0]), r2(hp[1] + OFF[1])]; delete F.hold[b]; }
+    delete F.pos[id]; delete F.hold[id];
+    F.acts = F.acts.filter(a => a.f !== id);
+    F.acts.forEach(a => { if (a.to === id) a.to = null; });
+  }
+}
+function eraseAt(p, pos) {
+  const F = curF(), tid = hitTok(p, pos, { r: .55 });
+  if (tid) { pushUndo(); removeTok(tid); if (ed.sel === tid) ed.sel = null; changed(); return; }
+  let bi = -1, bd = .5;
+  F.acts.forEach((a, i) => { const g = actGeom(a, pos); if (!g || g.length < 2) return; const dd = polyDist(p, g); if (dd < bd) { bd = dd; bi = i; } });
+  if (bi >= 0) { pushUndo(); F.acts.splice(bi, 1); changed(); }
+}
+function freeSpot(dia, F) {
+  const base = dia.court === 'full' ? [10, 7.5] : [7.5, 11.4], pts = Object.values(posMap(dia, F));
+  for (let r = 0; r < 9; r += .9) for (let a = 0; a < 6.28; a += .7) { const p = [base[0] + r * Math.cos(a), base[1] + r * Math.sin(a)]; if (pts.every(q => dist(p, q) > 1.15)) return p.map(r2); }
+  return base.slice();
+}
+function addTok(k) {
+  stopPlay();
+  const dia = ed.dia, F = curF(); pushUndo();
+  const id = nextId(dia, k);
+  dia.toks.push({ id, k, n: k === 'o' || k === 'd' ? id.slice(1) : '' });
+  const p = freeSpot(dia, F);
+  for (const G of dia.frames) G.pos[id] = p.slice();
+  ed.tool = 'move'; ed.sel = id; syncTools(); changed();
+}
+function applyForm(key) {
+  stopPlay();
+  const dia = ed.dia, F = curF(), fm = FORM[key]; if (!fm) return;
+  pushUndo();
+  for (let i = 0; i < 5; i++) {
+    const id = fm.side + (i + 1);
+    if (!dia.toks.some(t => t.id === id)) dia.toks.push({ id, k: fm.side, n: String(i + 1) });
+    let p;
+    if (fm.man) {
+      const o = F.pos['o' + (i + 1)];
+      if (!o) p = toCourt(dia.court, FORM.z23.pts[i]);
+      else { const r = nearestRim(dia.court, o), dd = dist(o, r) || 1, kk = Math.min(1.15, dd * .5) / dd; p = [o[0] + (r[0] - o[0]) * kk, o[1] + (r[1] - o[1]) * kk].map(r2); }
+    } else p = toCourt(dia.court, fm.pts[i]);
+    for (const G of dia.frames) if (!G.pos[id]) G.pos[id] = p.slice();
+    F.pos[id] = p;
+  }
+  if (fm.side === 'o') {
+    let b = dia.toks.find(t => t.k === 'b');
+    if (!b) { b = { id: nextId(dia, 'b'), k: 'b', n: '' }; dia.toks.push(b); for (const G of dia.frames) G.pos[b.id] = F.pos.o1.slice(); }
+    F.hold = F.hold || {}; F.hold[b.id] = 'o1';
+  }
+  changed();
+}
+function clearActs() { if (!curF().acts.length) return; pushUndo(); curF().acts = []; changed(); }
+function removeKind(k) { const ids = ed.dia.toks.filter(t => t.k === k).map(t => t.id); if (!ids.length) return; pushUndo(); ids.forEach(removeTok); changed(); }
+function setCourt(c) {
+  if (!VB[c] || ed.dia.court === c) return;
+  stopPlay(); pushUndo();
+  const tf = c === 'full' ? (p => [p[1], 15 - p[0]]) : (p => [clamp(15 - p[1], -.7, 15.7), clamp(p[0], -1, 14.4)]);
+  for (const F of ed.dia.frames) { for (const k in F.pos) F.pos[k] = tf(F.pos[k]).map(r2); for (const a of F.acts) if (a.p) a.p = a.p.map(q => tf(q).map(r2)); }
+  ed.dia.court = c; changed();
+}
+function addStep() { stopPlay(); pushUndo(); ed.dia.frames.splice(ed.fi + 1, 0, advance(ed.dia, ed.fi)); ed.fi++; ed.sel = null; changed(); toast('Paso ' + (ed.fi + 1) + ' agregado: dibujá las acciones que siguen'); }
+function delStep() { if (ed.dia.frames.length < 2) return; stopPlay(); pushUndo(); ed.dia.frames.splice(ed.fi, 1); ed.fi = Math.max(0, ed.fi - 1); changed(); }
+
+/* animación */
+function playBtn(on) { $('#playBtn').innerHTML = (on ? ICON.pause : ICON.play) + `<span>${on ? 'Pausar' : 'Reproducir'}</span>`; }
+function togglePlay() {
+  if (ed.play) { stopPlay(); return; }
+  const n = ed.dia.frames.length;
+  if (n < 2) { toast('Agregá al menos un paso con «+ Paso» para animar'); return; }
+  closeMenu(); ed.sel = null;
+  ed.play = { fi: ed.fi >= n - 1 ? 0 : ed.fi, t0: performance.now(), raf: 0, lastFi: -1 };
+  playBtn(true);
+  ed.play.raf = requestAnimationFrame(tick);
+}
+function tick() {
+  const Pl = ed.play; if (!Pl) return;
+  const dur = STEP_MS / (+$('#speed').value || 1);
+  let t = (performance.now() - Pl.t0) / dur;
+  while (t >= 1) { Pl.fi++; Pl.t0 += dur; t -= 1; if (Pl.fi >= ed.dia.frames.length - 1) { ed.fi = ed.dia.frames.length - 1; stopPlay(); return; } }
+  ed.fi = Pl.fi;
+  const dia = ed.dia, F = dia.frames[Pl.fi];
+  if (Pl.lastFi !== Pl.fi) {
+    Pl.lastFi = Pl.fi;
+    $('#Lg').innerHTML = ''; $('#Ld').innerHTML = '';
+    $('#La').innerHTML = `<g opacity=".35">${actsSVG(F.acts, posMap(dia, F), PAL.screen)}</g>`;
+    $$('#frames .fr').forEach((b, i) => b.classList.toggle('on', i === Pl.fi));
+    $('#snote').textContent = F.note || '';
+  }
+  $('#Lt').innerHTML = toksSVG(dia, animPos(dia, Pl.fi, t), PAL.screen, null);
+  Pl.raf = requestAnimationFrame(tick);
+}
+function stopPlay() { if (!ed.play) return; cancelAnimationFrame(ed.play.raf); ed.play = null; playBtn(false); renderBoard(); }
+function togglePres() {
+  const on = !$('#v-pizarra').classList.contains('pres');
+  $('#v-pizarra').classList.toggle('pres', on); document.body.classList.toggle('pres', on);
+  const pb = $('#presBtn'); pb.innerHTML = PRES_ICON + (on ? '<span>Salir</span>' : ''); pb.setAttribute('aria-label', on ? 'Salir de la presentación' : 'Presentar a pantalla completa');
+  try {
+    if (on && document.documentElement.requestFullscreen) { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); }
+    else if (!on && document.fullscreenElement && document.exitFullscreen) { const r = document.exitFullscreen(); if (r && r.catch) r.catch(() => {}); }
+  } catch (_) { /* pantalla completa no disponible */ }
+}
+
+/* panel lateral */
+const optList = (arr, v) => arr.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
+const courtSeg = () => `<div class="seg" role="group" aria-label="Tipo de cancha"><button type="button" data-court="half">Media cancha</button><button type="button" data-court="full">Cancha completa</button></div>`;
+const stepField = () => `<label class="f"><span>Explicación del paso <b id="stepNo">1</b></span><textarea id="stepNote" rows="2" placeholder="Ej.: 1 pasa a 2 y corta al aro"></textarea></label>`;
+const PRES_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+// títulos que crecen en altura en vez de cortarse
+function grow(el) { if (!el.offsetParent) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+const growAll = () => $$('textarea.grow').forEach(grow);
+document.addEventListener('input', e => { const el = e.target; if (el.classList && el.classList.contains('grow')) { if (/\n/.test(el.value)) el.value = el.value.replace(/\s*\n\s*/g, ' '); grow(el); } }, true);
+const penRow = () => pen.seen ? `<label class="chk"><input type="checkbox" id="penMode"${pen.mode ? ' checked' : ''}><span>Con lápiz: el dedo solo mueve las fichas</span></label>` : '';
+const itemBtns = () => `<div class="row"><button class="btn" type="button" data-act="png">Imagen PNG</button><button class="btn" type="button" data-act="dup">Duplicar</button><button class="btn danger" type="button" data-act="del">Eliminar</button></div><button class="btn ghost" type="button" data-act="scratch">${ICON.prev}<span>Pizarra rápida</span></button>`;
+function renderPanel() {
+  const it = ed.item, p = $('#panel');
+  if (!it) p.innerHTML = `<span class="kind">Pizarra rápida</span><h2 class="ptitle">Dibujá y probá</h2><p class="mute">Elegí una herramienta y arrastrá desde un jugador. Con «+ Paso» encadenás movimientos y con «Reproducir» los ves animados.</p>${courtSeg()}${penRow()}${stepField()}<div class="row"><button class="btn pri" type="button" data-act="saveplay">Guardar como jugada</button><button class="btn" type="button" data-act="savedrill">Guardar como ejercicio</button></div><div class="row"><button class="btn" type="button" data-act="png">Imagen PNG</button><button class="btn danger" type="button" data-act="reset">Empezar de cero</button></div>`;
+  else if (it.k === 'play') p.innerHTML = `<span class="kind">Jugada</span><textarea class="pin grow" rows="1" data-f="name" aria-label="Nombre de la jugada">${esc(it.name)}</textarea><label class="f">Categoría<select data-f="cat">${optList(PCATS, it.cat)}</select></label>${courtSeg()}${penRow()}${stepField()}<label class="f">Notas y variantes<textarea data-f="notes" rows="4" placeholder="Lecturas, variantes, contra qué defensa…">${esc(it.notes)}</textarea></label>${itemBtns()}`;
+  else p.innerHTML = `<span class="kind">Ejercicio</span><textarea class="pin grow" rows="1" data-f="name" aria-label="Nombre del ejercicio">${esc(it.name)}</textarea><label class="f">Categoría<select data-f="cat">${optList(DCATS, it.cat)}</select></label><div class="g2"><label class="f">Duración (min)<span class="step"><button type="button" data-st="-1" aria-label="Menos minutos">−</button><input type="number" inputmode="numeric" min="1" max="180" data-f="dur" value="${+it.dur || 10}"><button type="button" data-st="1" aria-label="Más minutos">+</button></span></label><label class="f">Jugadores<input data-f="ply" value="${esc(it.ply)}" placeholder="Ej.: 6–12"></label></div><label class="f">Nivel<select data-f="lvl">${optList(LVLS, it.lvl)}</select></label><label class="f">Material<input data-f="mat" value="${esc(it.mat)}" placeholder="Balones, conos, chalecos…"></label><label class="f">Objetivo<textarea data-f="obj" rows="2">${esc(it.obj)}</textarea></label>${stepField()}<label class="f">Descripción<textarea data-f="desc" rows="4">${esc(it.desc)}</textarea></label><label class="f">Puntos clave (uno por línea)<textarea data-f="keys" rows="3">${esc(it.keys)}</textarea></label>${courtSeg()}${penRow()}${itemBtns()}`;
+  syncTL(); growAll();
+}
+$('#panel').addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'stepNote') { curF().note = el.value; $('#snote').textContent = el.value; persist(); return; }
+  const f = el.dataset.f; if (!f || !ed.item) return;
+  ed.item[f] = el.type === 'number' ? clamp(parseInt(el.value, 10) || 0, 0, 999) : el.value;
+  persist();
+});
+$('#panel').addEventListener('change', e => {
+  if (e.target.id !== 'penMode') return;
+  pen.mode = e.target.checked;
+  try { localStorage.setItem('pb.pen', pen.mode ? '1' : '0'); } catch (_) { /* */ }
+  toast(pen.mode ? 'Lápiz dibuja, dedo mueve fichas' : 'El dedo también dibuja');
+});
+$('#panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.court) { setCourt(b.dataset.court); return; }
+  switch (b.dataset.act) {
+    case 'saveplay': saveScratchAs('play'); break;
+    case 'savedrill': saveScratchAs('drill'); break;
+    case 'png': exportPNG(); break;
+    case 'reset': stopPlay(); pushUndo(); scratch = newDia(ed.dia.court); ed.dia = scratch; ed.fi = 0; ed.sel = null; changed(); break;
+    case 'dup': if (ed.item) dupItem(ed.item); break;
+    case 'del': if (ed.item) delItem(ed.item); break;
+    case 'scratch': loadEditor(null); break;
+  }
+});
+$('#rail').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tool) { stopPlay(); ed.tool = b.dataset.tool; ed.sel = null; syncTools(); renderLive(); closeMenu(); }
+  else if (b.id === 'addBtn') menu(b, [['o', 'Atacante'], ['d', 'Defensor'], ['b', 'Balón'], ['c', 'Cono'], ['t', 'Entrenador']].map(x => ({ label: x[1], icon: `<svg viewBox="-.85 -.85 1.7 1.7" aria-hidden="true">${TOKG}${tokSVG({ k: x[0], n: '1' }, [0, 0], PAL.export)}</g></svg>`, fn: () => addTok(x[0]) })));
+  else if (b.id === 'formBtn') {
+    const it = [{ sep: 'Ataque' }];
+    ['o5', 'o41', 'horns', 'box'].forEach(k => it.push({ label: FORM[k].name, fn: () => applyForm(k) }));
+    it.push({ sep: 'Defensa' });
+    ['man', 'z23', 'z32', 'z131'].forEach(k => it.push({ label: FORM[k].name, fn: () => applyForm(k) }));
+    it.push({ sep: 'Este paso' }, { label: 'Borrar las líneas del paso', fn: clearActs }, { label: 'Quitar defensores', fn: () => removeKind('d') });
+    menu(b, it);
+  }
+});
+$('#tl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.fi != null) { stopPlay(); ed.fi = +b.dataset.fi; ed.sel = null; renderBoard(); return; }
+  if (b.id === 'undo') undo(); else if (b.id === 'redo') redo(); else if (b.id === 'playBtn') togglePlay(); else if (b.id === 'addStep') addStep(); else if (b.id === 'delStep') delStep(); else if (b.id === 'presBtn') togglePres();
+});
+function loadEditor(it, isNew) {
+  stopPlay();
+  ed.item = it || null; ed.isNew = !!isNew; ed.dia = it ? it.dia : scratch;
+  ed.fi = 0; ed.sel = null; ed.undo = []; ed.redo = []; curCourt = null;
+  renderPanel(); renderBoard();
+}
+function baseItem(k) {
+  const now = Date.now();
+  return k === 'play'
+    ? { id: uid('p'), k: 'play', name: 'Jugada nueva', cat: PCATS[0], notes: '', dia: newDia('half'), c: now, u: now }
+    : { id: uid('e'), k: 'drill', name: 'Ejercicio nuevo', cat: DCATS[0], dur: 10, ply: '', lvl: LVLS[1], mat: '', obj: '', desc: '', keys: '', dia: newDia('half', 'drill'), c: now, u: now };
+}
+function saveScratchAs(k) {
+  stopPlay();
+  const it = baseItem(k);
+  it.dia = clone(scratch);
+  it.name = (k === 'play' ? 'Jugada ' : 'Ejercicio ') + (Store.list(k).length + 1);
+  Store.put(it);
+  scratch = newDia('half'); saveScratch();
+  loadEditor(it);
+  toast(k === 'play' ? 'Guardada en Jugadas. Ponele nombre en el panel.' : 'Guardado en Ejercicios. Completá los datos en el panel.');
+}
+function exportPNG() {
+  const dia = ed.dia, vb = VB[dia.court], W = 1600, H = Math.round(W * vb[3] / vb[2]);
+  const str = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${W}" height="${H}">${diaInner(dia, ed.fi, PAL.export, { detail: true })}</svg>`;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    c.getContext('2d').drawImage(img, 0, 0, W, H);
+    c.toBlob(b => { if (b) saveFile(slug(ed.item ? ed.item.name : 'pizarra') + '-paso-' + (ed.fi + 1) + '.png', b, 'image/png'); else toast('No se pudo crear la imagen'); }, 'image/png');
+  };
+  img.onerror = () => toast('No se pudo crear la imagen');
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+}
+
+/* ---------- bibliotecas ---------- */
+const LIB = { play: { q: '', cat: '' }, drill: { q: '', cat: '' } };
+function card(it, tpl) {
+  const n = it.dia.frames.length;
+  const meta = it.k === 'play' ? [it.cat, n + (n === 1 ? ' paso' : ' pasos')] : [it.cat, (+it.dur || 0) + ' min', it.ply ? it.ply + ' jug.' : ''];
+  const id = esc(it.id);
+  return `<article class="card"><button class="cm" type="button" data-${tpl ? 'tpl' : 'open'}="${id}" aria-label="${tpl ? 'Usar plantilla' : 'Abrir'}: ${esc(it.name)}">${diaSVG(it.dia, 0, PAL.screen, 'th')}<span class="cb">${tpl ? '<span class="badge">Plantilla</span>' : ''}<h4>${esc(it.name)}</h4><span class="meta">${meta.filter(Boolean).map(esc).join(' · ')}</span></span></button><div class="ca">${tpl ? `<button class="btn" type="button" data-tpl="${id}">Usar plantilla</button>` : `<button class="btn" type="button" data-dup="${id}">Duplicar</button><button class="btn danger" type="button" data-del="${id}">Eliminar</button>`}</div></article>`;
+}
+function renderLib(k) {
+  const st = LIB[k], all = Store.list(k), q = norm(st.q), loading = Store.loading();
+  const cats = (k === 'play' ? PCATS : DCATS).filter(c => all.some(x => x.cat === c));
+  if (st.cat && cats.indexOf(st.cat) < 0) st.cat = '';
+  $('#c-' + k).innerHTML = all.length > 1 ? [''].concat(cats).map(c => `<button class="chip${c === st.cat ? ' on' : ''}" type="button" data-cat="${esc(c)}" data-k="${k}">${c ? esc(c) : 'Todas'}</button>`).join('') : '';
+  const list = all.filter(x => (!st.cat || x.cat === st.cat) && (!q || norm(x.name).indexOf(q) >= 0));
+  const w = k === 'play' ? ['jugada', 'jugadas'] : ['ejercicio', 'ejercicios'];
+  $('#n-' + k).textContent = loading ? 'Cargando tu libreta…' : all.length + ' ' + (all.length === 1 ? w[0] : w[1]) + (Store.mode() === 'local' ? ' en este dispositivo' : ' en tu libreta');
+  $('#g-' + k).innerHTML = list.length ? list.map(x => card(x)).join('')
+    : loading ? '' : all.length ? '<p class="mute">No hay resultados para esa búsqueda.</p>'
+      : `<div class="empty"><b>Todavía no guardaste ${w[1]}</b><p>${k === 'play' ? 'Dibujá una en la pizarra y guardala, o partí de una de las plantillas de abajo.' : 'Creá uno con su diagrama, duración y puntos clave, o partí de una plantilla.'}</p><button class="btn pri" type="button" data-new="${k}">${k === 'play' ? '+ Nueva jugada' : '+ Nuevo ejercicio'}</button></div>`;
+}
+['play', 'drill'].forEach(k => $('#q-' + k).addEventListener('input', e => { LIB[k].q = e.target.value; renderLib(k); }));
+function openItem(id) {
+  const it = Store.get(id); if (!it) return;
+  if (it.k === 'sess') { openSession(it); go('clases'); }
+  else { loadEditor(it); go('pizarra'); }
+}
+function newItem(k) {
+  if (k === 'sess') { newSession(); return; }
+  loadEditor(baseItem(k), true); go('pizarra');
+}
+function dupItem(it) {
+  const c = clone(it);
+  c.id = uid(it.k === 'play' ? 'p' : it.k === 'drill' ? 'e' : 's');
+  c.name = it.name + ' (copia)'; c.c = c.u = Date.now(); delete c.from; delete c.tpl;
+  Store.put(c); toast('Copia creada');
+  if (it.k === 'sess') openSession(c); else if (view === 'pizarra') loadEditor(c);
+}
+function delItem(it) {
+  const what = it.k === 'play' ? 'la jugada' : it.k === 'drill' ? 'el ejercicio' : 'la clase';
+  confirmDlg('¿Eliminar ' + what + '?', '«' + it.name + '» se borra de tu libreta. No se puede deshacer.', 'Eliminar', () => {
+    Store.del(it.id);
+    if (ed.item && ed.item.id === it.id) loadEditor(null);
+    if (sess && sess.id === it.id) closeSession();
+    toast('Eliminado');
+  });
+}
+function copyTpl(t) { const c = clone(t); c.id = uid(t.k === 'play' ? 'p' : t.k === 'drill' ? 'e' : 's'); c.from = t.id; c.c = c.u = Date.now(); delete c.tpl; return c; }
+function ensureCopy(id) {
+  const t = TPLMAP[id]; if (!t) return id;
+  const ex = Store.list(t.k).find(x => x.from === id); if (ex) return ex.id;
+  const c = copyTpl(t); Store.put(c); return c.id;
+}
+function useTpl(id) {
+  const t = TPLMAP[id]; if (!t) return;
+  if (t.k === 'sess') {
+    const before = Store.list('play').length + Store.list('drill').length;
+    const s = copyTpl(t); s.date = todayISO();
+    s.blocks = s.blocks.map(b => Object.assign({}, b, { id: uid('b'), ref: b.ref ? ensureCopy(b.ref) : null }));
+    Store.put(s);
+    const added = Store.list('play').length + Store.list('drill').length - before;
+    openSession(s); go('clases');
+    toast(added ? 'Clase copiada. Se sumaron ' + added + ' ejercicios y jugadas a tu libreta.' : 'Clase copiada');
+    return;
+  }
+  const ex = Store.list(t.k).find(x => x.from === id);
+  if (ex) { loadEditor(ex); go('pizarra'); toast('Abriste tu copia de esta plantilla'); return; }
+  const c = copyTpl(t); Store.put(c); loadEditor(c); go('pizarra'); toast('Plantilla copiada a tu libreta');
+}
+$('#main').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.new) newItem(d.new);
+  else if (d.open) openItem(d.open);
+  else if (d.tpl) useTpl(d.tpl);
+  else if (d.dup) { const it = Store.get(d.dup); if (it) dupItem(it); }
+  else if (d.del) { const it = Store.get(d.del); if (it) delItem(it); }
+  else if (d.cat != null && d.k) { LIB[d.k].cat = d.cat; renderLib(d.k); }
+});
+
+/* ---------- clases ---------- */
+let sess = null;
+const sessTotal = s => s.blocks.reduce((a, b) => a + (+b.min || 0), 0);
+function clockAdd(hhmm, min) { const m = /^(\d{1,2}):(\d{2})/.exec(hhmm || ''); if (!m) return null; const t = +m[1] * 60 + +m[2] + min; return pad(Math.floor(t / 60) % 24) + ':' + pad(t % 60); }
+function rangeTxt(s, a, b) { const c1 = clockAdd(s.time, a); return c1 ? c1 + '–' + clockAdd(s.time, b) : a + '–' + b + ' min'; }
+function blockInfo(b) {
+  const it = b.ref ? getAny(b.ref) : null;
+  const sub = b.t === 'free' ? 'Bloque libre' : it ? (b.t === 'play' ? 'Jugada · ' : 'Ejercicio · ') + it.cat : (b.t === 'play' ? 'Jugada eliminada' : 'Ejercicio eliminado');
+  return { it, title: it ? it.name : (b.title || 'Bloque'), sub };
+}
+function mbar(s) { const tot = sessTotal(s) || 1; return `<span class="mbar">${s.blocks.map(b => `<i class="ph-${esc(b.ph)}" style="width:${(+b.min || 0) / tot * 100}%"></i>`).join('')}</span>`; }
+function sessRow(s, tpl) {
+  const d = parseISO(s.date);
+  return `<button class="srow" type="button" data-${tpl ? 'tpl' : 'open'}="${esc(s.id)}"><span class="dbox">${d ? `<b>${d.getDate()}</b><span>${MES[d.getMonth()]}</span>` : '<b>90</b><span>min</span>'}</span><span class="sinfo">${tpl ? '<span class="badge">Plantilla</span>' : ''}<h4>${esc(s.name)}</h4><span class="meta">${[d ? fmtDate(s.date) + (s.time ? ' · ' + s.time : '') : '', s.team, sessTotal(s) + ' min', s.blocks.length + ' bloques'].filter(Boolean).map(esc).join(' · ')}</span>${mbar(s)}</span><span class="go">${ICON.next}</span></button>`;
+}
+function renderSessList() {
+  const all = Store.list('sess'), today = todayISO(), loading = Store.loading();
+  const up = all.filter(s => (s.date || '') >= today).sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.time || '').localeCompare(b.time || ''));
+  const past = all.filter(s => (s.date || '') < today).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  $('#n-sess').textContent = loading ? 'Cargando tu libreta…' : all.length + (all.length === 1 ? ' clase' : ' clases') + (Store.mode() === 'local' ? ' en este dispositivo' : ' planificadas');
+  let h = '';
+  if (up.length) h += '<h3 class="sh">Próximas</h3>' + up.map(s => sessRow(s)).join('');
+  if (past.length) h += '<h3 class="sh">Anteriores</h3>' + past.map(s => sessRow(s)).join('');
+  $('#l-sess').innerHTML = h || (loading ? '' : '<div class="empty"><b>Todavía no planificaste clases</b><p>Armá una con tus ejercicios y jugadas, o copiá la clase de ejemplo de abajo.</p><button class="btn pri" type="button" data-new="sess">+ Nueva clase</button></div>');
+}
+function newSession() {
+  const now = Date.now();
+  const s = { id: uid('s'), k: 'sess', name: 'Clase del ' + fmtDate(todayISO()), date: todayISO(), time: '', team: '', goal: '', target: 90, notes: '', blocks: [], c: now, u: now };
+  Store.put(s); openSession(s); go('clases');
+}
+function openSession(s) { sess = s; $('#sess-list').hidden = true; $('#sess-ed').hidden = false; renderSessEd(); $('#main').scrollTop = 0; }
+function closeSession() { sess = null; $('#sess-ed').hidden = true; $('#sess-ed').innerHTML = ''; $('#sess-list').hidden = false; renderSessList(); }
+function persistSess() { if (!sess) return; sess.u = Date.now(); Store.put(sess); }
+function renderSessEd() {
+  const s = sess;
+  $('#sess-ed').innerHTML = `<div class="se-top"><button class="btn ghost" type="button" data-se="back">${ICON.prev}<span>Clases</span></button><div class="row"><button class="btn" type="button" data-se="copy">Copiar resumen</button><button class="btn" type="button" data-se="sheet">Hoja para imprimir</button><button class="btn pri" type="button" data-se="run">${ICON.play}<span>Modo cancha</span></button></div></div>
+<textarea class="tin grow" rows="1" data-sf="name" aria-label="Nombre de la clase">${esc(s.name)}</textarea>
+<div class="g4"><label class="f">Fecha<input type="date" data-sf="date" value="${esc(s.date)}"></label><label class="f">Hora de inicio<input type="time" data-sf="time" value="${esc(s.time)}"></label><label class="f">Grupo<input data-sf="team" value="${esc(s.team)}" placeholder="Ej.: U13 mixto"></label><label class="f">Duración prevista (min)<span class="step"><button type="button" data-st="-5" aria-label="Menos minutos">−</button><input type="number" inputmode="numeric" min="0" max="600" data-sf="target" value="${+s.target || 0}"><button type="button" data-st="5" aria-label="Más minutos">+</button></span></label></div>
+<label class="f">Objetivo de la clase<textarea data-sf="goal" rows="2" placeholder="¿Qué querés que aprendan hoy?">${esc(s.goal)}</textarea></label>
+<div class="tbar" id="seBar"></div>
+<ol class="blks" id="seBlks"></ol>
+<div class="row"><button class="btn" type="button" data-se="adddrill">+ Ejercicio</button><button class="btn" type="button" data-se="addplay">+ Jugada</button><button class="btn" type="button" data-se="addfree">+ Bloque libre</button></div>
+<label class="f" style="margin-top:20px">Notas<textarea data-sf="notes" rows="3" placeholder="Asistencia, material, observaciones…">${esc(s.notes)}</textarea></label>
+<div class="row" style="margin-top:20px"><button class="btn" type="button" data-se="dup">Duplicar clase</button><button class="btn danger" type="button" data-se="del">Eliminar clase</button></div>`;
+  renderBlocks(); renderSessBar(); growAll();
+}
+function renderBlocks() {
+  const s = sess;
+  $('#seBlks').innerHTML = s.blocks.length ? s.blocks.map((b, i) => {
+    const inf = blockInfo(b);
+    return `<li class="blk" data-b="${esc(b.id)}" data-ph="${esc(b.ph)}"><span class="bn">${i + 1}</span><div><div class="bhd">${inf.it && inf.it.dia ? `<button class="bth" type="button" data-bo="1" aria-label="Abrir en la pizarra">${diaSVG(inf.it.dia, 0, PAL.screen)}</button>` : ''}<div class="bt">${b.t === 'free' ? `<input class="bfree" data-bf="title" value="${esc(b.title)}" aria-label="Título del bloque">` : esc(inf.title)}<small>${esc(inf.sub)} · <span class="brange"></span></small></div></div><div class="bctl"><select data-bf="ph" aria-label="Fase">${Object.keys(PH).map(k => `<option value="${k}"${k === b.ph ? ' selected' : ''}>${PH[k]}</option>`).join('')}</select><span class="step"><button type="button" data-st="-1" aria-label="Menos minutos">−</button><input type="number" inputmode="numeric" min="0" max="180" data-bf="min" value="${+b.min || 0}" aria-label="Minutos"><button type="button" data-st="1" aria-label="Más minutos">+</button></span><input class="note" data-bf="note" value="${esc(b.note)}" placeholder="Nota (opcional)" aria-label="Nota del bloque"></div></div><div class="bord"><button type="button" data-bm="-1" aria-label="Subir"${i === 0 ? ' disabled' : ''}>${ICON.up}</button><button type="button" data-bm="1" aria-label="Bajar"${i === s.blocks.length - 1 ? ' disabled' : ''}>${ICON.down}</button><button type="button" data-bx="1" aria-label="Quitar">${ICON.x}</button></div></li>`;
+  }).join('') : '<li class="empty"><b>La clase está vacía</b><p>Sumá ejercicios de tu libreta, jugadas para practicar o bloques libres (charla, hidratación, partido).</p></li>';
+  updRanges();
+}
+function updRanges() {
+  let t = 0; const s = sess;
+  $$('#seBlks .blk').forEach((li, i) => { const b = s.blocks[i]; if (!b) return; const a = t; t += +b.min || 0; const el = li.querySelector('.brange'); if (el) el.textContent = rangeTxt(s, a, t); li.dataset.ph = b.ph; });
+}
+function renderSessBar() {
+  const s = sess, tot = sessTotal(s), tgt = +s.target || 0, scale = Math.max(tot, tgt, 1);
+  const bw = $('#seBar').clientWidth || 600;
+  const segs = s.blocks.map(b => { const w = (+b.min || 0) / scale * 100, t = blockInfo(b).title; return `<i class="ph-${esc(b.ph)}" style="width:${w}%" title="${esc(t)}">${w / 100 * bw > 72 ? esc(t) : ''}</i>`; }).join('');
+  const by = {}; s.blocks.forEach(b => { by[b.ph] = (by[b.ph] || 0) + (+b.min || 0); });
+  const diff = tgt ? tot - tgt : 0;
+  const st = !tgt ? '' : diff === 0 ? 'Justo en el tiempo previsto' : diff < 0 ? 'Faltan ' + (-diff) + ' min' : 'Te pasás ' + diff + ' min';
+  $('#seBar').innerHTML = `<div class="tb" role="img" aria-label="Línea de tiempo de la clase">${segs}</div><div class="tsum"><span><b>${tot} min</b> planificados${tgt ? ' de ' + tgt : ''}</span>${st ? `<span class="${diff > 0 ? 'warn' : ''}">${st}</span>` : ''}${Object.keys(PH).filter(k => by[k]).map(k => `<span><i class="dot ph-${k}"></i>${PH[k]} ${by[k]} min</span>`).join('')}</div>`;
+}
+$('#sess-ed').addEventListener('input', e => {
+  const el = e.target, s = sess; if (!s) return;
+  if (el.dataset.sf) {
+    const f = el.dataset.sf;
+    s[f] = f === 'target' ? clamp(parseInt(el.value, 10) || 0, 0, 600) : el.value;
+    persistSess();
+    if (f === 'target') renderSessBar(); else if (f === 'time') updRanges();
+    return;
+  }
+  if (el.dataset.bf) {
+    const li = el.closest('[data-b]'), b = li && s.blocks.find(x => x.id === li.dataset.b); if (!b) return;
+    const f = el.dataset.bf;
+    b[f] = f === 'min' ? clamp(parseInt(el.value, 10) || 0, 0, 600) : el.value;
+    persistSess();
+    if (f !== 'note') { updRanges(); renderSessBar(); }
+  }
+});
+$('#sess-ed').addEventListener('click', e => {
+  const b = e.target.closest('button'); const s = sess; if (!b || !s || b.dataset.st) return;
+  const li = b.closest('[data-b]'), bi = li ? s.blocks.findIndex(x => x.id === li.dataset.b) : -1;
+  if (bi >= 0 && b.dataset.bm) { const j = bi + +b.dataset.bm; if (j < 0 || j >= s.blocks.length) return; const t = s.blocks[bi]; s.blocks[bi] = s.blocks[j]; s.blocks[j] = t; persistSess(); renderBlocks(); renderSessBar(); return; }
+  if (bi >= 0 && b.dataset.bx) { s.blocks.splice(bi, 1); persistSess(); renderBlocks(); renderSessBar(); return; }
+  if (bi >= 0 && b.dataset.bo) { const it = getAny(s.blocks[bi].ref); if (it && !it.tpl) { loadEditor(it); go('pizarra'); } else if (it) useTpl(it.id); return; }
+  switch (b.dataset.se) {
+    case 'back': closeSession(); break;
+    case 'copy': copySummary(s); break;
+    case 'sheet': saveFile('clase-' + (s.date || todayISO()) + '-' + slug(s.name) + '.html', sheetHTML(s), 'text/html'); break;
+    case 'run': startRun(s); break;
+    case 'adddrill': picker('drill'); break;
+    case 'addplay': picker('play'); break;
+    case 'addfree': s.blocks.push({ id: uid('b'), t: 'free', ref: null, title: 'Bloque libre', min: 5, ph: s.blocks.length ? 'main' : 'calor', note: '' }); persistSess(); renderBlocks(); renderSessBar(); break;
+    case 'dup': dupItem(s); break;
+    case 'del': delItem(s); break;
+  }
+});
+function picker(k) {
+  const items = Store.list(k).concat(TPL[k]);
+  dialog(k === 'drill' ? 'Agregar ejercicio' : 'Agregar jugada', `<input type="search" class="pkq" id="pkq" placeholder="Buscar" aria-label="Buscar"><div class="plist" id="pkl"></div>`, [{ label: 'Cerrar' }]);
+  const draw = () => {
+    const q = norm($('#pkq').value);
+    $('#pkl').innerHTML = items.filter(x => !q || norm(x.name + ' ' + x.cat).indexOf(q) >= 0).map(x => `<button class="pit" type="button" data-pick="${esc(x.id)}">${diaSVG(x.dia, 0, PAL.screen)}<span><b>${esc(x.name)}</b><small>${x.tpl ? 'Plantilla · ' : ''}${esc(x.cat)}${x.k === 'drill' ? ' · ' + (+x.dur || 0) + ' min' : ''}</small></span></button>`).join('') || '<p class="mute">Sin resultados.</p>';
+  };
+  draw();
+  $('#pkq').addEventListener('input', draw);
+  $('#pkl').addEventListener('click', e => {
+    const b = e.target.closest('[data-pick]'); if (!b || !sess) return;
+    const id = b.dataset.pick, ref = TPLMAP[id] ? ensureCopy(id) : id, it = getAny(ref); if (!it) return;
+    sess.blocks.push({ id: uid('b'), t: k, ref, title: it.name, min: k === 'drill' ? (+it.dur || 10) : 10, ph: it.cat === 'Entrada en calor' || !sess.blocks.length ? 'calor' : 'main', note: '' });
+    persistSess(); renderBlocks(); renderSessBar(); closeDlg(); toast('Agregado a la clase');
+  });
+}
+function summaryText(s) {
+  let t = 0, ph = null;
+  const out = [s.name, [fmtDate(s.date), s.time, s.team].filter(Boolean).join(' · ')];
+  if (s.goal) out.push('Objetivo: ' + s.goal);
+  for (const b of s.blocks) {
+    if (b.ph !== ph) { ph = b.ph; out.push('', PH[ph] || ''); }
+    const a = t; t += +b.min || 0;
+    out.push('• ' + rangeTxt(s, a, t) + '  ' + blockInfo(b).title + ' (' + (+b.min || 0) + ' min)' + (b.note ? ' — ' + b.note : ''));
+  }
+  out.push('', 'Total: ' + t + ' min');
+  return out.join('\n');
+}
+async function copySummary(s) {
+  const txt = summaryText(s);
+  try { await navigator.clipboard.writeText(txt); toast('Resumen copiado: pegalo en el grupo del equipo'); }
+  catch (_) { dialog('Resumen de la clase', `<textarea class="sumta" rows="14" readonly aria-label="Resumen">${esc(txt)}</textarea>`, [{ label: 'Cerrar' }]); }
+}
+function sheetHTML(s) {
+  let t = 0;
+  const svgS = (dia, fi) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB[dia.court].join(' ')}">${diaInner(dia, fi, PAL.print)}</svg>`;
+  const rows = s.blocks.map((b, i) => {
+    const inf = blockInfo(b), it = inf.it, a = t; t += +b.min || 0;
+    let dg = '';
+    if (it && it.dia) { const n = Math.min(it.dia.frames.length, 4); for (let k = 0; k < n; k++) { const nt = it.dia.frames[k].note; dg += `<figure>${svgS(it.dia, k)}${it.dia.frames.length > 1 ? `<figcaption>Paso ${k + 1}${nt ? ': ' + esc(nt) : ''}</figcaption>` : ''}</figure>`; } }
+    const tx = [];
+    if (it && it.k === 'drill') {
+      if (it.obj) tx.push(`<p><b>Objetivo:</b> ${esc(it.obj)}</p>`);
+      if (it.desc) tx.push(`<p>${esc(it.desc)}</p>`);
+      if (it.keys) tx.push(`<p><b>Puntos clave:</b> ${esc(String(it.keys).split('\n').filter(Boolean).join(' · '))}</p>`);
+      const m = [it.ply ? 'Jugadores: ' + it.ply : '', it.mat ? 'Material: ' + it.mat : ''].filter(Boolean);
+      if (m.length) tx.push(`<p class="m">${esc(m.join(' · '))}</p>`);
+    }
+    if (it && it.k === 'play' && it.notes) tx.push(`<p>${esc(it.notes)}</p>`);
+    if (b.note) tx.push(`<p><b>Nota:</b> ${esc(b.note)}</p>`);
+    return `<section class="b"><header><span class="ph" style="background:${PHC[b.ph] || '#1f4fa3'}">${esc(PH[b.ph] || '')}</span><h2>${i + 1}. ${esc(inf.title)}</h2><span class="t">${esc(rangeTxt(s, a, t))} · ${+b.min || 0} min</span></header>${dg ? `<div class="dg">${dg}</div>` : ''}${tx.join('')}</section>`;
+  }).join('');
+  const css = 'body{font:14px/1.45 Arial,Helvetica,sans-serif;color:#111;max-width:900px;margin:24px auto;padding:0 20px}h1{font-size:28px;margin:0 0 4px}.top{border-bottom:3px solid #1f4fa3;padding-bottom:10px;margin-bottom:16px}.top p{margin:2px 0}.b{border:1px solid #cdd3de;border-radius:10px;padding:12px 14px;margin:0 0 12px;break-inside:avoid;page-break-inside:avoid}.b header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:8px}.b h2{font-size:18px;margin:0;flex:1}.ph{color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}.t{color:#444;font-weight:700}.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-bottom:8px}figure{margin:0}figure svg{display:block;width:100%;height:auto;border:1px solid #dde2ea;border-radius:6px}figcaption{font-size:12px;color:#444;margin-top:3px}p{margin:4px 0}.m{color:#555}.foot{color:#888;font-size:12px;text-align:center;margin-top:20px}@media print{body{margin:0 auto}}';
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(s.name)}</title><style>${css}</style></head><body><header class="top"><h1>${esc(s.name)}</h1><p>${esc([fmtDate(s.date), s.time, s.team, sessTotal(s) + ' min'].filter(Boolean).join(' · '))}</p>${s.goal ? `<p><b>Objetivo:</b> ${esc(s.goal)}</p>` : ''}</header>${rows}${s.notes ? `<section class="b"><h2>Notas</h2><p>${esc(s.notes)}</p></section>` : ''}<p class="foot">Planificador de básquet · para imprimir usá Archivo › Imprimir</p></body></html>`;
+}
+
+/* ---------- modo cancha ---------- */
+const run = { s: null, i: 0, acc: 0, t0: 0, on: false, iv: 0, raf: 0, extra: {}, wake: null, dia: null, a0: 0 };
+async function wake(on) {
+  try {
+    if (on && navigator.wakeLock && !run.wake) run.wake = await navigator.wakeLock.request('screen');
+    else if (!on && run.wake) { const w = run.wake; run.wake = null; await w.release(); }
+  } catch (_) { run.wake = null; }
+}
+function startRun(s) {
+  if (!s.blocks.length) { toast('Agregá bloques a la clase primero'); return; }
+  run.s = s; run.i = 0; run.extra = {}; run.acc = 0; run.t0 = Date.now(); run.on = true;
+  $('#run').hidden = false; renderRun();
+  clearInterval(run.iv); run.iv = setInterval(tickRun, 250);
+  wake(true);
+}
+function stopRun() { clearInterval(run.iv); cancelAnimationFrame(run.raf); run.s = null; run.dia = null; $('#run').hidden = true; wake(false); }
+const runEl = () => run.acc + (run.on ? Date.now() - run.t0 : 0);
+function fmtMs(ms) { const neg = ms < 0, s = neg ? Math.floor(-ms / 1000) : Math.ceil(ms / 1000); return (neg ? '+' : '') + Math.floor(s / 60) + ':' + pad(s % 60); }
+function tickRun() {
+  const s = run.s; if (!s) return;
+  const b = s.blocks[run.i], tot = ((+b.min || 0) + (run.extra[run.i] || 0)) * 60000, el = runEl(), rem = tot - el;
+  const t = $('#rTime'); t.textContent = fmtMs(rem); t.classList.toggle('over', rem < 0);
+  $('#rBar').style.width = (tot ? clamp(el / tot * 100, 0, 100) : 100) + '%';
+}
+function renderRun() {
+  const s = run.s, b = s.blocks[run.i], inf = blockInfo(b), it = inf.it;
+  $('#rSess').textContent = s.name; $('#rPos').textContent = 'Bloque ' + (run.i + 1) + ' de ' + s.blocks.length;
+  const ph = $('#rPh'); ph.textContent = PH[b.ph] || ''; ph.style.background = PHC[b.ph] || '#1f4fa3';
+  $('#rTitle').textContent = inf.title;
+  const desc = [b.note, it && it.k === 'drill' ? it.obj : '', it && it.k === 'drill' ? it.desc : '', it && it.k === 'play' ? it.notes : ''].filter(Boolean);
+  $('#rDesc').innerHTML = desc.map(x => `<p>${esc(x)}</p>`).join('');
+  const keys = it && it.k === 'drill' && it.keys ? String(it.keys).split('\n').map(x => x.trim()).filter(Boolean) : [];
+  $('#rKeys').innerHTML = keys.length ? `<h3>Puntos clave</h3><ul>${keys.map(k => `<li>${esc(k)}</li>`).join('')}</ul>` : '';
+  const nb = s.blocks[run.i + 1];
+  $('#rNext').textContent = nb ? 'Sigue: ' + blockInfo(nb).title + ' (' + (+nb.min || 0) + ' min)' : 'Último bloque';
+  $('#rPause span').textContent = run.on ? 'Pausar' : 'Seguir';
+  $('#rPrev').disabled = run.i === 0;
+  $('#rNextB span').textContent = nb ? 'Siguiente' : 'Terminar';
+  run.dia = it && it.dia ? it.dia : null; run.a0 = performance.now();
+  $('#rDia').hidden = !run.dia; $('#run').classList.toggle('nodia', !run.dia);
+  cancelAnimationFrame(run.raf); if (run.dia) runAnim();
+  tickRun();
+}
+function runAnim() {
+  const dia = run.dia; if (!dia || !run.s) return;
+  const n = dia.frames.length; let fi = 0, t = null;
+  if (n > 1) {
+    const hold = 1300, cyc = (n - 1) * STEP_MS + hold * 2; let x = (performance.now() - run.a0) % cyc;
+    if (x < hold) fi = 0; else if (x < hold + (n - 1) * STEP_MS) { x -= hold; fi = Math.floor(x / STEP_MS); t = (x % STEP_MS) / STEP_MS; } else fi = n - 1;
+  }
+  const el = $('#rSvg'), vb = VB[dia.court].join(' ');
+  if (el.getAttribute('viewBox') !== vb) el.setAttribute('viewBox', vb);
+  el.innerHTML = diaInner(dia, fi, PAL.screen, { t, detail: true });
+  if (n > 1) run.raf = requestAnimationFrame(runAnim);
+}
+function runGo(d) { run.i = clamp(run.i + d, 0, run.s.blocks.length - 1); run.acc = 0; run.t0 = Date.now(); run.on = true; renderRun(); }
+$('#run').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !run.s) return;
+  if (b.id === 'rExit') stopRun();
+  else if (b.id === 'rPrev') runGo(-1);
+  else if (b.id === 'rNextB') { if (run.i >= run.s.blocks.length - 1) { stopRun(); toast('¡Clase terminada!'); } else runGo(1); }
+  else if (b.id === 'rPlus') { run.extra[run.i] = (run.extra[run.i] || 0) + 1; tickRun(); }
+  else if (b.id === 'rPause') { if (run.on) { run.acc += Date.now() - run.t0; run.on = false; } else { run.t0 = Date.now(); run.on = true; } $('#rPause span').textContent = run.on ? 'Pausar' : 'Seguir'; tickRun(); }
+});
+
+/* ---------- datos: copia de seguridad ---------- */
+function dataDlg() {
+  const local = Store.mode() !== 'db';
+  dialog('Tus datos', `<p>${local ? 'Tus jugadas, ejercicios y clases se guardan en este dispositivo. Descargá una copia de seguridad cada tanto: también sirve para pasarlas a otra tablet.' : 'Tus jugadas, ejercicios y clases se guardan en tu cuenta y aparecen en cualquier dispositivo donde abras esta página.'}</p><p class="mute">${Store.all().length} elementos guardados. La copia es un archivo JSON que podés volver a importar acá o en la versión instalada en la tablet.</p>`,
+    [{ label: 'Importar copia', fn: () => $('#fileIn').click() }, { label: 'Cerrar' }, { label: 'Descargar copia', cls: 'pri', fn: () => saveFile('planificador-basquet-' + todayISO() + '.json', JSON.stringify({ app: 'planificador-basquet', v: 1, at: new Date().toISOString(), items: Store.all() }), 'application/json') }]);
+}
+$('#dataBtn').addEventListener('click', dataDlg);
+$('#fileIn').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const o = JSON.parse(await f.text()), arr = Array.isArray(o) ? o : o && o.items;
+    if (!Array.isArray(arr)) throw new Error('formato');
+    let n = 0;
+    for (const raw of arr) { const it = fixItem(raw); if (!it) continue; const cur = Store.get(it.id); if (!cur || (+it.u || 0) > (+cur.u || 0)) { Store.put(it); n++; } }
+    toast(n ? 'Se importaron ' + n + ' elementos' : 'No había nada nuevo para importar');
+  } catch (_) { toast('Ese archivo no es una copia válida'); }
+});
+
+/* ---------- navegación ---------- */
+const VIEWS = ['pizarra', 'jugadas', 'ejercicios', 'clases'];
+let view = 'pizarra', restoreCur = null;
+function show(v) {
+  if (VIEWS.indexOf(v) < 0) v = 'pizarra';
+  view = v; document.body.dataset.view = v;
+  $$('.view').forEach(s => { s.hidden = s.id !== 'v-' + v; });
+  $$('#tabs a').forEach(a => { const on = a.dataset.v === v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  closeMenu();
+  if (v !== 'pizarra') { stopPlay(); if ($('#v-pizarra').classList.contains('pres')) togglePres(); }
+  if (v === 'pizarra') renderBoard(); else if (v === 'jugadas') renderLib('play'); else if (v === 'ejercicios') renderLib('drill'); else if (sess) renderSessEd(); else renderSessList();
+  $('#main').scrollTop = 0;
+  growAll();
+}
+function go(v) { if (location.hash.slice(1) !== v) location.hash = v; else show(v); }
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('grow')) { e.preventDefault(); e.target.blur(); return; }
+  if (e.key === 'Escape') {
+    if (!$('#dlg').hidden) closeDlg(); else if (!$('#menu').hidden) closeMenu(); else if (run.s) stopRun(); else if ($('#v-pizarra').classList.contains('pres')) togglePres();
+    return;
+  }
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || !$('#dlg').hidden) return;
+  if (run.s) { if (e.key === ' ') { e.preventDefault(); $('#rPause').click(); } else if (e.key === 'ArrowRight') $('#rNextB').click(); else if (e.key === 'ArrowLeft') $('#rPrev').click(); return; }
+  if (view !== 'pizarra') return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+  else if (e.key === ' ' && tag !== 'button') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { stopPlay(); ed.fi = clamp(ed.fi + (e.key === 'ArrowRight' ? 1 : -1), 0, ed.dia.frames.length - 1); ed.sel = null; renderBoard(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && ed.sel) { e.preventDefault(); pushUndo(); removeTok(ed.sel); ed.sel = null; changed(); }
+});
+function onStoreChange() {
+  if (restoreCur) { const it = Store.get(restoreCur); if (it) { restoreCur = null; loadEditor(it); } }
+  if (view === 'jugadas') renderLib('play'); else if (view === 'ejercicios') renderLib('drill'); else if (view === 'clases' && !sess) renderSessList();
+}
+function start(data) {
+  data = data || {};
+  if (data.scratch) { const d = fixDia(data.scratch); if (d) scratch = d; }
+  restoreCur = data.cur || null;
+  $('#t-play').innerHTML = TPL.play.map(t => card(t, true)).join('');
+  $('#t-drill').innerHTML = TPL.drill.map(t => card(t, true)).join('');
+  $('#t-sess').innerHTML = TPL.sess.map(s => sessRow(s, true)).join('');
+  Store.on(onStoreChange);
+  loadEditor(null); syncTools();
+  show(location.hash.slice(1) || data.v || 'pizarra');
+  Store.init();
+}
+window.PB = { ed, Store, TPL, getAny }; // acceso desde la consola para depurar
+try { const H0 = window.claude && window.claude.hot; if (H0 && H0.snapshot) H0.snapshot(() => ({ v: view, cur: ed.item && !ed.isNew ? ed.item.id : null, scratch })); } catch (_) { /* */ }
+const H = window.claude && window.claude.hot;
+if (H && H.ready) H.ready(start); else start((H && H.data) || {});
+}
+</script>
+<script>if ('serviceWorker' in navigator && !window.claude) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>
