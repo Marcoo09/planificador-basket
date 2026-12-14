@@ -96,6 +96,12 @@ body[data-view=pizarra] main{overflow:hidden}
 .bbar .seg button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:44px;white-space:nowrap;border-radius:11px}
 .bbar .seg svg{width:26px;height:20px;flex:none}
 .rsp{display:none}
+.fsbar{display:none;top:10px;right:10px;padding:5px;gap:4px}
+.board.pres .fsbar{display:flex}
+.fsbar .tool{min-height:54px}
+.fsbar .tool:disabled{opacity:.35}
+.board.pres:not(.steps) #tl,.board.pres.steps #fsUndo,.board.pres #presBtn{display:none!important}
+.board.pres .snote{right:calc(var(--fsw,226px) + 20px)}
 .snote{position:absolute;z-index:2;left:10px;right:10px;top:10px;margin:0;background:rgba(10,16,30,.78);color:#fff;font-size:18px;line-height:1.35;padding:10px 14px;border-radius:12px;display:none}
 .board.pres .snote:not(:empty){display:block}
 .tl{left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px}
@@ -115,7 +121,8 @@ body[data-view=pizarra] main{overflow:hidden}
 .pbody{padding:6px 16px 18px;display:flex;flex-direction:column;gap:14px}
 .panel p{margin:0}
 @media (max-width:520px){.bbar .seg button span,.dbtn span{display:none}.bbar .seg button{padding:0 10px}.dbtn{padding:0 13px}
- .tl{gap:5px;padding:6px}.tl .ib{min-width:40px;min-height:40px;padding:0 7px}.tl #playBtn span{display:none}.tl .frames{order:-3;flex:1 1 calc(100% - 100px)}.tl #playBtn{order:-2}.tl #presBtn{order:-1}.tl #speed{min-height:40px}}
+ .tl{gap:5px;padding:6px}.tl .ib{min-width:40px;min-height:40px;padding:0 7px}.tl #playBtn span{display:none}.tl .frames{order:-3;flex:1 1 calc(100% - 100px)}.tl #playBtn{order:-2}.tl #presBtn{order:-1}.tl #speed{min-height:40px}
+ .fsbar .tool{width:48px;min-height:48px}.fsbar .tool span{display:none}}
 .kind{font-size:13px;font-weight:700;color:var(--orgink)}
 .ptitle{font-size:30px}
 .pin{display:block;width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;font:700 30px/1.1 "Barlow Condensed",sans-serif;padding:2px 0;margin-top:-8px;resize:none;overflow:hidden}
@@ -155,7 +162,10 @@ body[data-view=pizarra] main{overflow:hidden}
  .tl #addStep,.tl #delStep{flex:1 1 40%}
  .tl #speed{flex:1 1 84px;min-width:84px}
  .tl #presBtn{flex:none}
- .snote{left:118px;right:212px;top:auto;bottom:12px}
+ .board.pres .snote{left:118px;right:calc(var(--rcw,188px) + 24px);top:auto;bottom:12px}
+ .fsbar{flex-direction:column}
+ .board.pres.steps .fsbar{flex-direction:row}
+ .board.pres:not(.steps) .rcol{width:auto}
  .panel{left:auto;right:212px;top:12px;bottom:12px;width:min(360px,calc(100% - 330px));max-height:none}
 }
 .board.pres #bbar,.board.pres #detBtn,.board.pres .panel{display:none!important}
@@ -195,6 +205,11 @@ body.pres #top{display:none}
  </div>
  <div class="rcol" id="rcol">
   <button class="dbtn fl" id="detBtn" type="button" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span id="detLbl">Pizarra rápida</span></button>
+  <div class="fsbar fl" id="fsBar" role="toolbar" aria-label="Pantalla completa">
+   <button class="tool" id="fsUndo" type="button" title="Deshacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Deshacer</span></button>
+   <button class="tool" id="stepsBtn" type="button" aria-pressed="false" title="Mostrar los pasos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></svg><span>Pasos</span></button>
+   <button class="tool" id="exitBtn" type="button" title="Salir de pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Salir</span></button>
+  </div>
   <div class="bbar fl" id="bbar">
    <div class="seg" role="group" aria-label="Cancha">
    <button type="button" data-court="half" title="Media cancha"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="1.5" width="20" height="17" rx="1"/><path d="M10 1.5v6.5h6V1.5M8 18.5a5 5 0 0 1 10 0"/></svg><span>Media</span></button>
@@ -986,7 +1001,7 @@ function fitCourt() {
     const rail = box($('#rail')); if (rail) L = Math.max(L, rail.r + g);
     for (const b of [box($('#rcol')), panel]) if (b) R = Math.max(R, W - b.l + g);
   } else {
-    for (const b of [box($('#bbar')), box($('#detBtn'))]) if (b) T = Math.max(T, b.b + g);
+    for (const b of [box($('#bbar')), box($('#detBtn')), box($('#fsBar'))]) if (b) T = Math.max(T, b.b + g);
     for (const b of [box($('#rail')), box($('#tl')), panel]) if (b) B = Math.max(B, H - b.t + g);
   }
   const fw = Math.max(40, W - L - R), fh = Math.max(40, H - T - B), sc = Math.min(fw / vb[2], fh / vb[3]);
@@ -994,10 +1009,11 @@ function fitCourt() {
   svg.setAttribute('viewBox', [x, y, W / sc, H / sc].map(n => Math.round(n * 1000) / 1000).join(' '));
 }
 const fitObs = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
-  const t = $('#tl'); if (t) stage.style.setProperty('--tlh', (t.offsetHeight + 8) + 'px');
+  const t = $('#tl'); stage.style.setProperty('--tlh', (t.offsetHeight ? t.offsetHeight + 8 : -8) + 'px');
+  stage.style.setProperty('--fsw', $('#fsBar').offsetWidth + 'px'); stage.style.setProperty('--rcw', $('#rcol').offsetWidth + 'px');
   fitCourt();
 }) : null;
-if (fitObs) ['#stage', '#rail', '#rcol', '#tl', '#bbar', '#detBtn', '#panel'].forEach(q => fitObs.observe($(q)));
+if (fitObs) ['#stage', '#rail', '#rcol', '#tl', '#bbar', '#detBtn', '#fsBar', '#panel'].forEach(q => fitObs.observe($(q)));
 else addEventListener('resize', fitCourt);
 if (LAND.addEventListener) LAND.addEventListener('change', fitCourt); else if (LAND.addListener) LAND.addListener(fitCourt);
 /* cajón de detalles: cerrado deja la cancha más grande */
@@ -1050,7 +1066,7 @@ function renderBoard() {
 }
 function renderLive() { const F = curF(), pos = posMap(ed.dia, F); $('#La').innerHTML = actsSVG(F.acts, pos, PAL.screen); $('#Lt').innerHTML = toksSVG(ed.dia, pos, PAL.screen, ed.sel); }
 function syncTL() {
-  $('#undo').disabled = !ed.undo.length; $('#redo').disabled = !ed.redo.length;
+  $('#undo').disabled = $('#fsUndo').disabled = !ed.undo.length; $('#redo').disabled = !ed.redo.length;
   $('#delStep').disabled = ed.dia.frames.length < 2;
   $$('[data-court]').forEach(b => b.classList.toggle('on', b.dataset.court === ed.dia.court));
   const sn = $('#stepNote'); if (sn && document.activeElement !== sn) sn.value = curF().note || '';
@@ -1332,7 +1348,7 @@ function tick() {
 function stopPlay() { if (!ed.play) return; cancelAnimationFrame(ed.play.raf); ed.play = null; playBtn(false); renderBoard(); }
 function togglePres() {
   const on = !$('#v-pizarra').classList.contains('pres');
-  $('#v-pizarra').classList.toggle('pres', on); document.body.classList.toggle('pres', on);
+  $('#v-pizarra').classList.toggle('pres', on); document.body.classList.toggle('pres', on); setSteps(false);
   const pb = $('#presBtn'); pb.innerHTML = PRES_ICON + (on ? '<span>Salir</span>' : ''); pb.setAttribute('aria-label', on ? 'Salir de la presentación' : 'Presentar a pantalla completa');
   try {
     if (on && document.documentElement.requestFullscreen) { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); }
@@ -1343,6 +1359,15 @@ function togglePres() {
 /* panel lateral */
 const optList = (arr, v) => arr.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
 const stepField = () => `<label class="f"><span>Explicación del paso <b id="stepNo">1</b></span><textarea id="stepNote" rows="2" placeholder="Ej.: 1 pasa a 2 y corta al aro"></textarea></label>`;
+/* en pantalla completa la barra de pasos arranca oculta; «Pasos» la muestra */
+function setSteps(on) {
+  $('#v-pizarra').classList.toggle('steps', on);
+  const b = $('#stepsBtn'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = on ? 'Ocultar los pasos' : 'Mostrar los pasos';
+}
+$('#fsBar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'fsUndo') undo(); else if (b.id === 'stepsBtn') setSteps(!$('#v-pizarra').classList.contains('steps')); else if (b.id === 'exitBtn') togglePres();
+});
 const PRES_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 // títulos que crecen en altura en vez de cortarse
 function grow(el) { if (!el.offsetParent) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
