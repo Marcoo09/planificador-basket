@@ -100,7 +100,7 @@ body[data-view=pizarra] main{overflow:hidden}
 .bbar .seg button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:44px;white-space:nowrap;border-radius:11px}
 .bbar .seg svg{width:26px;height:20px;flex:none}
 .rsp{display:none}
-.snote{position:absolute;z-index:2;left:10px;right:10px;bottom:calc(18px + var(--tlh,62px));margin:0;background:rgba(10,16,30,.78);color:#fff;font-size:18px;line-height:1.35;padding:10px 14px;border-radius:12px;display:none}
+.snote{position:absolute;z-index:2;left:10px;right:10px;top:10px;margin:0;background:rgba(10,16,30,.78);color:#fff;font-size:18px;line-height:1.35;padding:10px 14px;border-radius:12px;display:none}
 .board.pres .snote:not(:empty){display:block}
 .tl{left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px}
 .ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px;white-space:nowrap}
@@ -159,10 +159,10 @@ body[data-view=pizarra] main{overflow:hidden}
  .tl #addStep,.tl #delStep{flex:1 1 40%}
  .tl #speed{flex:1 1 84px;min-width:84px}
  .tl #presBtn{flex:none}
- .snote{left:12px;right:auto;bottom:12px;max-width:calc(100% - 240px)}
+ .snote{left:118px;right:212px;top:auto;bottom:12px}
  .panel{left:auto;right:212px;top:12px;bottom:12px;width:min(360px,calc(100% - 330px));max-height:none}
 }
-.board.pres .rail,.board.pres #bbar,.board.pres #detBtn,.board.pres .panel,.board.pres .ed{display:none!important}
+.board.pres #bbar,.board.pres #detBtn,.board.pres .panel{display:none!important}
 body.pres #top{display:none}
 </style>
 <section id="v-pizarra" class="view board" aria-label="Pizarra">

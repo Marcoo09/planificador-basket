@@ -7,6 +7,8 @@ Herramienta para entrenadores de básquetbol: pizarra táctica con pasos animado
 ## Pizarra
 La cancha ocupa toda la pantalla y los controles flotan encima: herramientas a la izquierda (abajo con la tablet vertical), y a la derecha el tipo de cancha, los pasos y el botón **Detalles**. La cancha se agranda sola hasta el espacio libre que dejan los controles, así nunca queda tapada. **Detalles** abre un cajón con el nombre, las notas, el estilo y los botones de guardar; cerrado, la cancha queda más grande.
 
+En **pantalla completa** desaparecen el encabezado, el selector de cancha y Detalles, pero quedan las mismas herramientas (atacante, defensor, balón, lápiz, color, goma, Borrar, Deshacer) y los pasos, así seguís dibujando igual. La explicación de cada paso aparece como subtítulo.
+
 ## Cancha
 Elegís **Media**, **Completa** (vertical, con un aro arriba y otro abajo) o **Ambas** (la cancha completa y una media cancha a la vez, como una pizarra PlayMaker). El estilo **Pizarra** (negra con líneas blancas) o **Madera** se cambia en Detalles.
 
