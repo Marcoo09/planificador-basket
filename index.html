@@ -66,27 +66,39 @@ main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 </header>
 <main id="main">
 <style>
-.board{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"rail" "bbar" "stage" "tl" "panel"}
-.bbar{grid-area:bbar;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
-.bbar .seg button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:44px;white-space:nowrap}
-.bbar .seg svg{width:26px;height:20px;flex:none}
-.rail{grid-area:rail;display:flex;gap:4px;padding:8px 12px;overflow-x:auto;background:var(--panel);border-bottom:1px solid var(--line);scrollbar-width:thin}
+/* pizarra: la cancha ocupa todo y los controles flotan encima; fitCourt() la encuadra en el espacio libre */
+main{position:relative}
+body[data-view=pizarra] main{overflow:hidden}
+.board{position:absolute;inset:0}
+.stage{position:absolute;inset:0;background:var(--sur);overflow:hidden}
+#court{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+#court[data-tool=move]{cursor:grab}#court[data-tool=erase]{cursor:cell}
+.fl{position:absolute;z-index:3;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.32)}
+.rail{display:flex;gap:4px;padding:8px;left:10px;right:10px;bottom:calc(18px + var(--tlh,62px));overflow-x:auto;scrollbar-width:thin}
 .tool{flex:none;width:68px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:12px;background:transparent;color:var(--ink);font-size:13px;font-weight:600;padding:6px 2px;line-height:1.1}
 .tool svg{width:24px;height:24px;flex:none}
 .tool:hover{background:var(--soft)}
 .tool.on{background:var(--cob);color:#fff}
+.rail .tool{width:auto;min-width:56px;flex:1 0 auto;padding:6px}
 .rail .sep{flex:none;width:1px;background:var(--line);margin:4px}
 .modes{flex:none;display:flex;align-self:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-right:6px}
 .modes button{min-height:44px;min-width:66px;border:0;background:var(--panel);font-weight:700;font-size:14px;padding:0 10px}
 .modes button.on{background:var(--org);color:#fff}
 .tset{display:flex;gap:4px;align-items:center;flex-direction:inherit}
 .rail[data-mode=jugada] .tset[data-set=libre],.rail[data-mode=libre] .tset[data-set=jugada]{display:none}
-.stage{grid-area:stage;position:relative;background:var(--sur);display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}
-#court{display:block;width:100%;height:auto;max-height:calc(100vh - 120px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
-#court[data-tool=move]{cursor:grab}#court[data-tool=erase]{cursor:cell}
-.snote{position:absolute;left:16px;right:16px;bottom:14px;margin:0;background:rgba(10,16,30,.74);color:#fff;font-size:18px;line-height:1.35;padding:10px 14px;border-radius:12px;display:none}
+.rcol{display:contents}
+.dbtn{top:10px;right:10px;display:inline-flex;align-items:center;gap:8px;min-height:50px;max-width:min(44vw,280px);padding:0 16px;font-weight:700;font-size:15px}
+.dbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbtn svg{width:22px;height:22px;flex:none}
+.dbtn[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bbar{top:10px;left:10px;padding:5px}
+.bbar .seg{border:0;gap:2px}
+.bbar .seg button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-height:44px;white-space:nowrap;border-radius:11px}
+.bbar .seg svg{width:26px;height:20px;flex:none}
+.rsp{display:none}
+.snote{position:absolute;z-index:2;left:10px;right:10px;bottom:calc(18px + var(--tlh,62px));margin:0;background:rgba(10,16,30,.78);color:#fff;font-size:18px;line-height:1.35;padding:10px 14px;border-radius:12px;display:none}
 .board.pres .snote:not(:empty){display:block}
-.tl{grid-area:tl;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line)}
+.tl{left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px}
 .ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px;white-space:nowrap}
 .ib svg{width:20px;height:20px;flex:none}
 .ib.pri{background:var(--org);border-color:var(--org);color:#fff}
@@ -96,8 +108,14 @@ main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 .fr{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font:700 19px "Barlow Condensed",sans-serif}
 .fr.on{background:var(--cob);border-color:var(--cob);color:#fff}
 .tl select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 8px;font-size:16px}
-.panel{grid-area:panel;background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel{z-index:5;left:10px;right:10px;bottom:10px;max-height:62%;overflow:auto;overscroll-behavior:contain;display:none;flex-direction:column}
+.panel.open{display:flex}
+.phd{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 10px 4px 16px;background:var(--panel);border-radius:16px 16px 0 0}
+.phd b{font:700 22px "Barlow Condensed",sans-serif}
+.pbody{padding:6px 16px 18px;display:flex;flex-direction:column;gap:14px}
 .panel p{margin:0}
+@media (max-width:520px){.bbar .seg button span,.dbtn span{display:none}.bbar .seg button{padding:0 10px}.dbtn{padding:0 13px}
+ .tl{gap:5px;padding:6px}.tl .ib{min-width:40px;min-height:40px;padding:0 7px}.tl #playBtn span{display:none}.tl .frames{order:-3;flex:1 1 calc(100% - 100px)}.tl #playBtn{order:-2}.tl #presBtn{order:-1}.tl #speed{min-height:40px}}
 .kind{font-size:13px;font-weight:700;color:var(--orgink)}
 .ptitle{font-size:30px}
 .pin{display:block;width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;font:700 30px/1.1 "Barlow Condensed",sans-serif;padding:2px 0;margin-top:-8px;resize:none;overflow:hidden}
@@ -121,25 +139,35 @@ main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 .btn.pri{background:var(--org);border-color:var(--org);color:#fff}
 .btn.danger{color:var(--bad)}
 .btn.ghost{border-color:transparent;background:transparent;padding:0 8px}
-@media (min-width:900px) and (min-aspect-ratio:1/1){
- body[data-view=pizarra] main{overflow:hidden}
- .board{height:100%;grid-template-columns:92px minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"rail bbar panel" "rail stage panel" "rail tl panel"}
- .rail{flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;border-bottom:0;border-right:1px solid var(--line);padding:10px 8px}
+@media (min-aspect-ratio:1/1){
+ .rail{left:12px;right:auto;bottom:auto;top:50%;transform:translateY(-50%);flex-direction:column;align-items:center;max-height:calc(100% - 24px);overflow-x:hidden;overflow-y:auto}
  .rail .sep{width:56px;height:1px;margin:4px 0}
+ .rail .tool{width:68px;min-width:0;flex:none;padding:6px 2px}
  .modes{flex-direction:column;width:76px;margin:0 0 6px}
  .modes button{min-width:0;width:100%}
- #court{height:100%;max-height:none}
- .panel{overflow-y:auto;border-left:1px solid var(--line)}
+ .rcol{display:flex;flex-direction:column;gap:10px;position:absolute;z-index:3;top:12px;right:12px;bottom:12px;width:188px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+ .rcol .fl{position:static;flex:none}
+ .rsp{display:block;flex:1 1 0;min-height:0}
+ .dbtn{max-width:none}
+ .bbar .seg{flex-direction:column}
+ .bbar .seg button{justify-content:flex-start}
+ .tl #playBtn,.tl .frames{flex:1 1 100%}
+ .tl #addStep,.tl #delStep{flex:1 1 40%}
+ .tl #speed{flex:1 1 84px;min-width:84px}
+ .tl #presBtn{flex:none}
+ .snote{left:12px;right:auto;bottom:12px;max-width:calc(100% - 240px)}
+ .panel{left:auto;right:212px;top:12px;bottom:12px;width:min(360px,calc(100% - 330px));max-height:none}
 }
-.board.pres{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"stage" "tl"!important}
-.board.pres .rail,.board.pres .panel,.board.pres .ed,.board.pres .bbar{display:none!important}
+.board.pres .rail,.board.pres #bbar,.board.pres #detBtn,.board.pres .panel,.board.pres .ed{display:none!important}
 body.pres #top{display:none}
-body.pres main{overflow:hidden}
-.board.pres{height:100%;grid-template-rows:minmax(0,1fr) auto}
-.board.pres #court{height:100%;max-height:none}
 </style>
 <section id="v-pizarra" class="view board" aria-label="Pizarra">
- <div class="rail" id="rail" role="toolbar" aria-label="Herramientas de dibujo" data-mode="jugada">
+ <div class="stage" id="stage">
+  <svg id="court" viewBox="-1.2 -1.5 17.4 16.4" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cancha de básquet" data-tool="move">
+   <g id="Lc"></g><g id="Lg" opacity=".22"></g><g id="La"></g><g id="Lt" font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="700" text-anchor="middle"></g><g id="Ld" opacity=".85"></g>
+  </svg>
+  <p class="snote" id="snote"></p>
+ <div class="rail fl" id="rail" role="toolbar" aria-label="Herramientas de dibujo" data-mode="jugada">
   <div class="modes" role="group" aria-label="Modo de la pizarra"><button type="button" data-mode="jugada" class="on" aria-pressed="true">Jugada</button><button type="button" data-mode="libre" aria-pressed="false">Libre</button></div>
   <div class="tset" data-set="jugada">
   <button class="tool on" type="button" data-tool="move" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 7.5-6.2 1.8L10 18.5z"/></svg><span>Mover</span></button>
@@ -165,24 +193,17 @@ body.pres main{overflow:hidden}
   <button class="tool" type="button" id="clearBtn" aria-label="Borrar toda la pizarra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Borrar</span></button>
   </div>
  </div>
- <div class="bbar" id="bbar">
-  <div class="seg" role="group" aria-label="Cancha">
+ <div class="rcol" id="rcol">
+  <button class="dbtn fl" id="detBtn" type="button" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span id="detLbl">Pizarra rápida</span></button>
+  <div class="bbar fl" id="bbar">
+   <div class="seg" role="group" aria-label="Cancha">
    <button type="button" data-court="half" title="Media cancha"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="1.5" width="20" height="17" rx="1"/><path d="M10 1.5v6.5h6V1.5M8 18.5a5 5 0 0 1 10 0"/></svg><span>Media</span></button>
    <button type="button" data-court="full" title="Cancha completa"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="7.5" y="1" width="11" height="18" rx="1"/><path d="M7.5 10h11M10.5 1v3h5V1M10.5 19v-3h5v3"/><circle cx="13" cy="10" r="1.9"/></svg><span>Completa</span></button>
    <button type="button" data-court="both" title="Cancha completa y media cancha"><svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="1" y="1" width="10" height="18" rx="1"/><path d="M1 10h10M4 1v3h4V1M4 19v-3h4v3"/><rect x="14" y="4" width="11" height="12" rx="1"/><path d="M25 7.5h-3v5h3"/></svg><span>Ambas</span></button>
+   </div>
   </div>
-  <div class="seg" role="group" aria-label="Estilo de la pizarra">
-   <button type="button" data-board="lcd" class="on" aria-pressed="true">Pizarra</button>
-   <button type="button" data-board="wood" aria-pressed="false">Madera</button>
-  </div>
- </div>
- <div class="stage" id="stage">
-  <svg id="court" viewBox="-1.2 -1.5 17.4 16.4" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cancha de básquet" data-tool="move">
-   <g id="Lc"></g><g id="Lg" opacity=".22"></g><g id="La"></g><g id="Lt" font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="700" text-anchor="middle"></g><g id="Ld" opacity=".85"></g>
-  </svg>
-  <p class="snote" id="snote"></p>
- </div>
- <div class="tl" id="tl">
+  <div class="rsp" aria-hidden="true"></div>
+  <div class="tl fl" id="tl">
   <button class="ib ed" id="undo" type="button" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
   <button class="ib ed" id="redo" type="button" aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
   <button class="ib pri" id="playBtn" type="button"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg><span>Reproducir</span></button>
@@ -192,7 +213,12 @@ body.pres main{overflow:hidden}
   <select id="speed" aria-label="Velocidad de la animación"><option value="0.5">Lento</option><option value="1" selected>Normal</option><option value="2">Rápido</option></select>
   <button class="ib" id="presBtn" type="button" aria-label="Presentar a pantalla completa" title="Presentar a pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
  </div>
- <aside class="panel" id="panel" aria-label="Detalles"></aside>
+ </div>
+ <aside class="panel fl" id="panel" aria-label="Detalles">
+  <div class="phd"><b>Detalles</b><button class="ib" id="detClose" type="button" aria-label="Cerrar detalles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pbody" id="pbody"></div>
+ </aside>
+ </div>
 </section>
 <style>
 .lib,.ses{padding:clamp(18px,3vw,36px) max(16px,4vw) 56px}
@@ -944,7 +970,46 @@ async function saveFile(name, data, mime) {
 }
 
 /* ---------- pizarra ---------- */
-const svg = $('#court');
+const svg = $('#court'), stage = $('#stage');
+/* La cancha ocupa todo el escenario. fitCourt() mide dónde flotan los controles (a los costados en
+   horizontal, arriba y abajo en vertical) y arma el viewBox para que la cancha quede lo más grande
+   posible en el espacio libre, sin quedar nunca tapada. */
+const LAND = window.matchMedia ? matchMedia('(min-aspect-ratio: 1/1)') : { matches: true };
+function fitCourt() {
+  if (!ed || !ed.dia) return;
+  const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
+  const vb = VB[ed.dia.court], g = 10, sr = stage.getBoundingClientRect();
+  const box = el => { if (!el || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return r.width && r.height ? { l: r.left - sr.left, t: r.top - sr.top, r: r.right - sr.left, b: r.bottom - sr.top } : null; };
+  const panel = $('#panel').classList.contains('open') ? box($('#panel')) : null;
+  let L = g, R = g, T = g, B = g;
+  if (LAND.matches) {
+    const rail = box($('#rail')); if (rail) L = Math.max(L, rail.r + g);
+    for (const b of [box($('#rcol')), panel]) if (b) R = Math.max(R, W - b.l + g);
+  } else {
+    for (const b of [box($('#bbar')), box($('#detBtn'))]) if (b) T = Math.max(T, b.b + g);
+    for (const b of [box($('#rail')), box($('#tl')), panel]) if (b) B = Math.max(B, H - b.t + g);
+  }
+  const fw = Math.max(40, W - L - R), fh = Math.max(40, H - T - B), sc = Math.min(fw / vb[2], fh / vb[3]);
+  const x = vb[0] - (L + (fw - vb[2] * sc) / 2) / sc, y = vb[1] - (T + (fh - vb[3] * sc) / 2) / sc;
+  svg.setAttribute('viewBox', [x, y, W / sc, H / sc].map(n => Math.round(n * 1000) / 1000).join(' '));
+}
+const fitObs = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+  const t = $('#tl'); if (t) stage.style.setProperty('--tlh', (t.offsetHeight + 8) + 'px');
+  fitCourt();
+}) : null;
+if (fitObs) ['#stage', '#rail', '#rcol', '#tl', '#bbar', '#detBtn', '#panel'].forEach(q => fitObs.observe($(q)));
+else addEventListener('resize', fitCourt);
+if (LAND.addEventListener) LAND.addEventListener('change', fitCourt); else if (LAND.addListener) LAND.addListener(fitCourt);
+/* cajón de detalles: cerrado deja la cancha más grande */
+function setDet(open) {
+  $('#panel').classList.toggle('open', open);
+  $('#detBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  try { localStorage.setItem('pb.det', open ? '1' : '0'); } catch (_) { /* */ }
+  if (open) growAll();
+  fitCourt();
+}
+$('#detBtn').addEventListener('click', () => setDet(!$('#panel').classList.contains('open')));
+$('#detClose').addEventListener('click', () => setDet(false));
 let scratch = null;
 try { scratch = fixDia(JSON.parse(localStorage.getItem('pb.scratch.v1') || 'null')); } catch (_) { scratch = null; }
 if (!scratch) scratch = newDia('half');
@@ -970,7 +1035,7 @@ function renderBoard() {
   const dia = ed.dia, F = curF();
   if (curCourt !== dia.court) {
     curCourt = dia.court; const vb = VB[dia.court];
-    svg.setAttribute('viewBox', vb.join(' ')); svg.style.aspectRatio = vb[2] + ' / ' + vb[3];
+    fitCourt();
     $('#Lc').innerHTML = courtSVG(dia.court, PAL.screen, true);
   }
   const pos = posMap(dia, F);
@@ -1283,21 +1348,24 @@ const PRES_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function grow(el) { if (!el.offsetParent) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
 const growAll = () => $$('textarea.grow').forEach(grow);
 document.addEventListener('input', e => { const el = e.target; if (el.classList && el.classList.contains('grow')) { if (/\n/.test(el.value)) el.value = el.value.replace(/\s*\n\s*/g, ' '); grow(el); } }, true);
+const styleRow = () => `<div class="f"><span>Estilo de la pizarra</span><div class="seg" role="group" aria-label="Estilo de la pizarra"><button type="button" data-board="lcd">Pizarra</button><button type="button" data-board="wood">Madera</button></div></div>`;
 const penRow = () => pen.seen ? `<label class="chk"><input type="checkbox" id="penMode"${pen.mode ? ' checked' : ''}><span>Con lápiz: el dedo solo mueve las fichas</span></label>` : '';
 const itemBtns = () => `<div class="row"><button class="btn" type="button" data-act="png">Imagen PNG</button><button class="btn" type="button" data-act="dup">Duplicar</button><button class="btn danger" type="button" data-act="del">Eliminar</button></div><button class="btn ghost" type="button" data-act="scratch">${ICON.prev}<span>Pizarra rápida</span></button>`;
 function renderPanel() {
-  const it = ed.item, p = $('#panel');
+  const it = ed.item, p = $('#pbody');
+  $('#detLbl').textContent = it ? (it.name || 'Sin nombre') : 'Pizarra rápida';
   const libre = ed.mode === 'libre', hint = 'Modo libre: dibujá con Lápiz o Flecha, tocá la cancha con Atacante, Defensor o Balón para ubicarlos y pasá la Goma por encima de lo que quieras borrar.';
-  if (!it) p.innerHTML = `<span class="kind">Pizarra rápida</span><h2 class="ptitle">Dibujá y probá</h2><p class="mute">${libre ? hint : 'Elegí una herramienta y arrastrá desde un jugador. Con «+ Paso» encadenás movimientos y con «Reproducir» los ves animados.'}</p>${penRow()}${stepField()}<div class="row"><button class="btn pri" type="button" data-act="saveplay">Guardar como jugada</button><button class="btn" type="button" data-act="savedrill">Guardar como ejercicio</button></div><div class="row"><button class="btn" type="button" data-act="png">Imagen PNG</button><button class="btn danger" type="button" data-act="reset">Empezar de cero</button></div>`;
-  else if (it.k === 'play') p.innerHTML = `${libre ? `<p class="mute">${hint}</p>` : ''}<span class="kind">Jugada</span><textarea class="pin grow" rows="1" data-f="name" aria-label="Nombre de la jugada">${esc(it.name)}</textarea><label class="f">Categoría<select data-f="cat">${optList(PCATS, it.cat)}</select></label>${penRow()}${stepField()}<label class="f">Notas y variantes<textarea data-f="notes" rows="4" placeholder="Lecturas, variantes, contra qué defensa…">${esc(it.notes)}</textarea></label>${itemBtns()}`;
-  else p.innerHTML = `${libre ? `<p class="mute">${hint}</p>` : ''}<span class="kind">Ejercicio</span><textarea class="pin grow" rows="1" data-f="name" aria-label="Nombre del ejercicio">${esc(it.name)}</textarea><label class="f">Categoría<select data-f="cat">${optList(DCATS, it.cat)}</select></label><div class="g2"><label class="f">Duración (min)<span class="step"><button type="button" data-st="-1" aria-label="Menos minutos">−</button><input type="number" inputmode="numeric" min="1" max="180" data-f="dur" value="${+it.dur || 10}"><button type="button" data-st="1" aria-label="Más minutos">+</button></span></label><label class="f">Jugadores<input data-f="ply" value="${esc(it.ply)}" placeholder="Ej.: 6–12"></label></div><label class="f">Nivel<select data-f="lvl">${optList(LVLS, it.lvl)}</select></label><label class="f">Material<input data-f="mat" value="${esc(it.mat)}" placeholder="Balones, conos, chalecos…"></label><label class="f">Objetivo<textarea data-f="obj" rows="2">${esc(it.obj)}</textarea></label>${stepField()}<label class="f">Descripción<textarea data-f="desc" rows="4">${esc(it.desc)}</textarea></label><label class="f">Puntos clave (uno por línea)<textarea data-f="keys" rows="3">${esc(it.keys)}</textarea></label>${penRow()}${itemBtns()}`;
-  syncTL(); growAll();
+  if (!it) p.innerHTML = `<span class="kind">Pizarra rápida</span><h2 class="ptitle">Dibujá y probá</h2><p class="mute">${libre ? hint : 'Elegí una herramienta y arrastrá desde un jugador. Con «+ Paso» encadenás movimientos y con «Reproducir» los ves animados.'}</p>${penRow()}${stepField()}<div class="row"><button class="btn pri" type="button" data-act="saveplay">Guardar como jugada</button><button class="btn" type="button" data-act="savedrill">Guardar como ejercicio</button></div><div class="row"><button class="btn" type="button" data-act="png">Imagen PNG</button><button class="btn danger" type="button" data-act="reset">Empezar de cero</button></div>${styleRow()}`;
+  else if (it.k === 'play') p.innerHTML = `${libre ? `<p class="mute">${hint}</p>` : ''}<span class="kind">Jugada</span><textarea class="pin grow" rows="1" data-f="name" aria-label="Nombre de la jugada">${esc(it.name)}</textarea><label class="f">Categoría<select data-f="cat">${optList(PCATS, it.cat)}</select></label>${penRow()}${stepField()}<label class="f">Notas y variantes<textarea data-f="notes" rows="4" placeholder="Lecturas, variantes, contra qué defensa…">${esc(it.notes)}</textarea></label>${styleRow()}${itemBtns()}`;
+  else p.innerHTML = `${libre ? `<p class="mute">${hint}</p>` : ''}<span class="kind">Ejercicio</span><textarea class="pin grow" rows="1" data-f="name" aria-label="Nombre del ejercicio">${esc(it.name)}</textarea><label class="f">Categoría<select data-f="cat">${optList(DCATS, it.cat)}</select></label><div class="g2"><label class="f">Duración (min)<span class="step"><button type="button" data-st="-1" aria-label="Menos minutos">−</button><input type="number" inputmode="numeric" min="1" max="180" data-f="dur" value="${+it.dur || 10}"><button type="button" data-st="1" aria-label="Más minutos">+</button></span></label><label class="f">Jugadores<input data-f="ply" value="${esc(it.ply)}" placeholder="Ej.: 6–12"></label></div><label class="f">Nivel<select data-f="lvl">${optList(LVLS, it.lvl)}</select></label><label class="f">Material<input data-f="mat" value="${esc(it.mat)}" placeholder="Balones, conos, chalecos…"></label><label class="f">Objetivo<textarea data-f="obj" rows="2">${esc(it.obj)}</textarea></label>${stepField()}<label class="f">Descripción<textarea data-f="desc" rows="4">${esc(it.desc)}</textarea></label><label class="f">Puntos clave (uno por línea)<textarea data-f="keys" rows="3">${esc(it.keys)}</textarea></label>${penRow()}${styleRow()}${itemBtns()}`;
+  syncTL(); growAll(); syncBoard();
 }
 $('#panel').addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'stepNote') { curF().note = el.value; $('#snote').textContent = el.value; persist(); return; }
   const f = el.dataset.f; if (!f || !ed.item) return;
   ed.item[f] = el.type === 'number' ? clamp(parseInt(el.value, 10) || 0, 0, 999) : el.value;
+  if (f === 'name') $('#detLbl').textContent = el.value || 'Sin nombre';
   persist();
 });
 $('#panel').addEventListener('change', e => {
@@ -1309,6 +1377,7 @@ $('#panel').addEventListener('change', e => {
 $('#panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.court) { setCourt(b.dataset.court); return; }
+  if (b.dataset.board) { setBoard(b.dataset.board); return; }
   switch (b.dataset.act) {
     case 'saveplay': saveScratchAs('play'); break;
     case 'savedrill': saveScratchAs('drill'); break;
@@ -1342,10 +1411,10 @@ $('#tl').addEventListener('click', e => {
 });
 /* estilo de la pizarra: negra con líneas blancas (como una pizarra LCD) o de madera */
 const boardStyle = () => document.documentElement.dataset.board === 'wood' ? 'wood' : 'lcd';
-function syncBoard() { $$('#bbar [data-board]').forEach(x => { const on = x.dataset.board === boardStyle(); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); syncTools(); }
+function syncBoard() { $$('#panel [data-board]').forEach(x => { const on = x.dataset.board === boardStyle(); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); syncTools(); }
 function setBoard(b) { document.documentElement.dataset.board = b === 'wood' ? 'wood' : 'lcd'; try { localStorage.setItem('pb.board', boardStyle()); } catch (_) { /* */ } syncBoard(); }
 try { if (localStorage.getItem('pb.board') === 'wood') document.documentElement.dataset.board = 'wood'; } catch (_) { /* */ }
-$('#bbar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.court) setCourt(b.dataset.court); else if (b.dataset.board) setBoard(b.dataset.board); });
+$('#bbar').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.court) setCourt(b.dataset.court); });
 function loadEditor(it, isNew) {
   stopPlay();
   ed.item = it || null; ed.isNew = !!isNew; ed.dia = it ? it.dia : scratch;
@@ -1365,8 +1434,8 @@ function saveScratchAs(k) {
   it.name = (k === 'play' ? 'Jugada ' : 'Ejercicio ') + (Store.list(k).length + 1);
   Store.put(it);
   scratch = newDia('half'); saveScratch();
-  loadEditor(it);
-  toast(k === 'play' ? 'Guardada en Jugadas. Ponele nombre en el panel.' : 'Guardado en Ejercicios. Completá los datos en el panel.');
+  loadEditor(it); setDet(true);
+  toast(k === 'play' ? 'Guardada en Jugadas. Ponele nombre en Detalles.' : 'Guardado en Ejercicios. Completá los datos en Detalles.');
 }
 function exportPNG() {
   const dia = ed.dia, vb = VB[dia.court], W = 1600, H = Math.round(W * vb[3] / vb[2]);
@@ -1720,7 +1789,7 @@ addEventListener('hashchange', () => show(location.hash.slice(1)));
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('grow')) { e.preventDefault(); e.target.blur(); return; }
   if (e.key === 'Escape') {
-    if (!$('#dlg').hidden) closeDlg(); else if (!$('#menu').hidden) closeMenu(); else if (run.s) stopRun(); else if ($('#v-pizarra').classList.contains('pres')) togglePres();
+    if (!$('#dlg').hidden) closeDlg(); else if (!$('#menu').hidden) closeMenu(); else if (run.s) stopRun(); else if ($('#v-pizarra').classList.contains('pres')) togglePres(); else if (view === 'pizarra' && $('#panel').classList.contains('open')) setDet(false);
     return;
   }
   const tag = (e.target.tagName || '').toLowerCase();
@@ -1745,6 +1814,8 @@ function start(data) {
   $('#t-sess').innerHTML = TPL.sess.map(s => sessRow(s, true)).join('');
   Store.on(onStoreChange);
   loadEditor(null); syncBoard();
+  let det = false; try { det = localStorage.getItem('pb.det') === '1'; } catch (_) { /* */ }
+  setDet(det);
   show(location.hash.slice(1) || data.v || 'pizarra');
   Store.init();
 }

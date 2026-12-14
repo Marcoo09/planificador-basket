@@ -4,8 +4,11 @@ Herramienta para entrenadores de básquetbol: pizarra táctica con pasos animado
 
 **App:** https://marcoo09.github.io/planificador-basquet/
 
+## Pizarra
+La cancha ocupa toda la pantalla y los controles flotan encima: herramientas a la izquierda (abajo con la tablet vertical), y a la derecha el tipo de cancha, los pasos y el botón **Detalles**. La cancha se agranda sola hasta el espacio libre que dejan los controles, así nunca queda tapada. **Detalles** abre un cajón con el nombre, las notas, el estilo y los botones de guardar; cerrado, la cancha queda más grande.
+
 ## Cancha
-Arriba de la pizarra elegís **Media**, **Completa** (vertical, con un aro arriba y otro abajo) o **Ambas** (la cancha completa y una media cancha a la vez, como una pizarra PlayMaker), y el estilo **Pizarra** (negra con líneas blancas) o **Madera**.
+Elegís **Media**, **Completa** (vertical, con un aro arriba y otro abajo) o **Ambas** (la cancha completa y una media cancha a la vez, como una pizarra PlayMaker). El estilo **Pizarra** (negra con líneas blancas) o **Madera** se cambia en Detalles.
 
 ## Modos de la pizarra
 - **Jugada**: cortes, pases, botes, bloqueos y tiros desde cada jugador, en pasos que se animan.
@@ -31,4 +34,4 @@ Después de la primera visita funciona sin conexión.
 Fuera de Claude los datos se guardan en el dispositivo (localStorage). Desde «Datos» descargás una copia de seguridad en JSON y la importás en otro dispositivo.
 
 ## Lápiz
-Se detecta por `pointerType === 'pen'`. Con lápiz hay rechazo de palma y, por defecto, el lápiz dibuja y el dedo solo mueve fichas (se cambia desde el panel).
+Se detecta por `pointerType === 'pen'`. Con lápiz hay rechazo de palma y, por defecto, el lápiz dibuja y el dedo solo mueve fichas (se cambia en Detalles).
