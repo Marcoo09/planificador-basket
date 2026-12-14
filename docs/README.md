@@ -5,7 +5,7 @@ El service worker necesita HTTPS (o `localhost`) para funcionar.
 
 - `index.html`: la app completa, sin dependencias. Solo carga la fuente Barlow de Google Fonts, con respaldo en las fuentes del sistema.
 - `manifest.webmanifest`: nombre, colores, íconos y modo pantalla completa.
-- `sw.js`: funciona sin conexión después de la primera visita (versión 0cca55ddde).
+- `sw.js`: funciona sin conexión después de la primera visita (versión 690b3badb0).
 - `icons/`: 180 px para iPad/iPhone, 192 y 512 px, y 512 px «maskable» para Android.
 
 ## Instalar en la tablet

@@ -1,5 +1,5 @@
-// Service worker del Planificador de básquet (versión 0cca55ddde)
-const CACHE = 'pb-0cca55ddde';
+// Service worker del Planificador de básquet (versión 690b3badb0)
+const CACHE = 'pb-690b3badb0';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
