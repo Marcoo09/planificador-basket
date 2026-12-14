@@ -2,7 +2,7 @@
 
 Herramienta para entrenadores de básquetbol: pizarra táctica con pasos animados, biblioteca de jugadas y ejercicios, y planificador de clases con modo cancha. Pensada para tablet, con el dedo o con lápiz.
 
-**App:** https://marcoo09.github.io/planificador-basquet/
+**App:** https://marcoo09.github.io/planificador-basket/
 
 ## Pizarra
 La cancha ocupa toda la pantalla y los controles flotan encima: herramientas a la izquierda (abajo con la tablet vertical), y a la derecha el tipo de cancha, los pasos y el botón **Detalles**. La cancha se agranda sola hasta el espacio libre que dejan los controles, así nunca queda tapada. **Detalles** abre un cajón con el nombre, las notas, el estilo y los botones de guardar; cerrado, la cancha queda más grande.
